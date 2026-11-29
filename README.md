@@ -13,6 +13,10 @@ RTMPS, SRT, WHIP, and WHEP.
 [API reference](https://docs.haishinkit.com/dart/latest/) ·
 [pub.dev](https://pub.dev/packages/haishin_kit) · [Example app](example/README.md)
 
+## 💖 Sponsorship
+
+[Support HaishinKit on GitHub Sponsors](https://github.com/sponsors/shogo4405) to help fund ongoing maintenance and streaming compatibility testing.
+
 ## 🎨 Features
 
 - Camera and microphone capture through a common `MediaMixer` interface.
@@ -103,8 +107,6 @@ A reachable streaming server is required for publishing/playback. See the
 ## 💖 Support
 
 See the [support guide](https://github.com/HaishinKit/.github/blob/main/SUPPORT.md) for bug reports, questions, and paid development.
-[GitHub Sponsors](https://github.com/sponsors/shogo4405) lists current sponsorship benefits and helps fund
-maintenance and streaming compatibility testing.
 
 ## 📜 License
 
