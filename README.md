@@ -83,9 +83,9 @@ Its studio interface keeps the preview clear, with camera tools in a bottom shee
 Flutter example running on Android (English, Pixel 5a):
 
 <p>
-  <img src="example/design/screenshots/publish.png" width="240" alt="Flutter sample publishing screen with a live camera preview in English on a Pixel 5a">
-  <img src="example/design/screenshots/settings.png" width="240" alt="Flutter sample connection settings in English on a Pixel 5a">
-  <img src="example/design/screenshots/playback.png" width="240" alt="Flutter sample playback waiting screen in English on a Pixel 5a">
+  <img src="https://raw.githubusercontent.com/HaishinKit/HaishinKit.dart/0.20.0/example/design/screenshots/publish.png" width="240" alt="Flutter sample publishing screen with a live camera preview in English on a Pixel 5a">
+  <img src="https://raw.githubusercontent.com/HaishinKit/HaishinKit.dart/0.20.0/example/design/screenshots/settings.png" width="240" alt="Flutter sample connection settings in English on a Pixel 5a">
+  <img src="https://raw.githubusercontent.com/HaishinKit/HaishinKit.dart/0.20.0/example/design/screenshots/playback.png" width="240" alt="Flutter sample playback waiting screen in English on a Pixel 5a">
 </p>
 
 From a repository checkout:
