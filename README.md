@@ -13,6 +13,10 @@ RTMPS, SRT, WHIP, and WHEP.
 [API reference](https://docs.haishinkit.com/dart/latest/) ·
 [pub.dev](https://pub.dev/packages/haishin_kit) · [Example app](example/README.md)
 
+## 💖 Sponsorship
+
+[Support HaishinKit on GitHub Sponsors](https://github.com/sponsors/shogo4405) to help fund ongoing maintenance and streaming compatibility testing.
+
 ## 🎨 Features
 
 - Camera and microphone capture through a common `MediaMixer` interface.
@@ -102,10 +106,7 @@ A reachable streaming server is required for publishing/playback. See the
 
 ## 💖 Support
 
-Community discussion is open to everyone following the
-[code of conduct](https://github.com/HaishinKit/HaishinKit.dart?tab=coc-ov-file). Technical support is available to
-contributors, academic researchers, and [sponsors](https://github.com/sponsors/shogo4405).
-The $50/month sponsorship tier includes priority support through Issues/Discussions.
+See the [support guide](https://github.com/HaishinKit/.github/blob/main/SUPPORT.md) for bug reports, questions, and paid development.
 
 ## 📜 License
 
