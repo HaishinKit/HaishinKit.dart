@@ -1,4 +1,4 @@
-## Unreleased
+## 0.20.0
 
 * Add portable scene export/import with packaged local media and stable restored object IDs.
 * Add AssetScreenObject local video playback and a looping sample video in the example.

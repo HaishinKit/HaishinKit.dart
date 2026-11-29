@@ -49,8 +49,8 @@
 /// Verified against HaishinKit.swift **2.3.2** and HaishinKit.kt **0.21.1** on
 /// 2026-11-28. These are native library capabilities, not a promise that every
 /// feature is exposed by Flutter or supported by every device/server.
-/// The Flutter baseline below is the development branch after the native
-/// dependency migration, not the published `haishin_kit: 0.19.1` package.
+/// The Flutter column below describes `haishin_kit: 0.20.0`, including its native
+/// dependency migration and new codec, HDR, asset and scene APIs.
 ///
 /// ### Native video and transport support
 ///
@@ -83,13 +83,12 @@
 ///
 /// ### Flutter exposure and migration status
 ///
-/// The following additions are **unreleased**. PR references describe the
-/// implementation work; use a published Dart release only after its changelog
-/// includes the required feature.
+/// The following APIs are included in **0.20.0**. PR references link the
+/// implementation details. Use matching package and native release versions.
 ///
 /// | Flutter capability | iOS / macOS | Android | Availability |
 /// | --- | --- | --- | --- |
-/// | RTMP/RTMPS, SRT, WHIP publishing and WHEP playback | Native session bridge | Native session bridge | Development baseline |
+/// | RTMP/RTMPS, SRT, WHIP publishing and WHEP playback | Native session bridge | Native session bridge | Included in 0.20.0 |
 /// | RTMP playback codec detection | Native H.264/HEVC/AV1 receive behavior | Native H.264/HEVC/AV1/VP8/VP9 receive behavior | Native dependency migration; no publishing codec selection required |
 /// | OS encoder discovery and codec selection | H.264/HEVC; WHIP H.264 | RTMP five codecs; SRT H.264/HEVC; WHIP H.264/VP8/VP9 | [PR #204](https://github.com/HaishinKit/HaishinKit.dart/pull/204) |
 /// | HLG capture and native HDR preview | iOS 16+; macOS remains SDR | Android 13+ | RTMP only; [PR #204](https://github.com/HaishinKit/HaishinKit.dart/pull/204) |
