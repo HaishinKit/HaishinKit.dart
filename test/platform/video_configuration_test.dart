@@ -231,4 +231,105 @@ void main() {
     expect(attempts, 2);
     await mixer.dispose();
   });
+  test(
+    'older codec acknowledgement cannot overwrite later full settings',
+    () async {
+      final reply = Completer<void>();
+      VideoCodec? nativeCodec;
+      messenger.setMockMethodCallHandler(MethodChannelHaishinKit.channel, (
+        call,
+      ) async {
+        if (call.method == 'newSession') return 9;
+        if (call.method == 'StreamSession#setVideoSettings') {
+          final settings = (call.arguments as Map)['settings'] as Map;
+          nativeCodec = VideoCodec.values.byName(settings['codec'] as String);
+          if (settings.length == 1) await reply.future;
+        }
+        return null;
+      });
+      final session = await StreamSession.create(
+        'rtmp://example.com/live/test',
+        StreamSessionMode.publish,
+      );
+      final old = session.setVideoCodec(VideoCodec.vp9);
+      const replacement = VideoCodecSettings(
+        codec: VideoCodec.h264,
+        width: 1280,
+        height: 720,
+      );
+      final latest = session.setVideoSettings(replacement);
+      expect(session.videoSettings, replacement);
+      await latest;
+      reply.complete();
+      await old;
+      expect(session.videoSettings, replacement);
+      expect(nativeCodec, VideoCodec.h264);
+      await session.dispose();
+    },
+  );
+
+  test(
+    'earlier successful codec survives a newer rejected selection',
+    () async {
+      final reply = Completer<void>();
+      messenger.setMockMethodCallHandler(MethodChannelHaishinKit.channel, (
+        call,
+      ) async {
+        if (call.method == 'newSession') return 10;
+        if (call.method == 'StreamSession#setVideoSettings') {
+          final settings = (call.arguments as Map)['settings'] as Map;
+          if (settings['codec'] == 'av1') {
+            throw PlatformException(code: 'INVALID_ARGUMENT');
+          }
+          await reply.future;
+        }
+        return null;
+      });
+      final session = await StreamSession.create(
+        'https://example.com/whip',
+        StreamSessionMode.publish,
+      );
+      final accepted = session.setVideoCodec(VideoCodec.vp9);
+      await expectLater(
+        session.setVideoCodec(VideoCodec.av1),
+        throwsA(isA<PlatformException>()),
+      );
+      reply.complete();
+      await accepted;
+      expect(session.videoSettings.codec, VideoCodec.vp9);
+      await session.dispose();
+    },
+  );
+
+  test(
+    'out-of-order codec replies retain the latest successful selection',
+    () async {
+      final firstReply = Completer<void>();
+      final secondReply = Completer<void>();
+      messenger.setMockMethodCallHandler(MethodChannelHaishinKit.channel, (
+        call,
+      ) async {
+        if (call.method == 'newSession') return 11;
+        if (call.method == 'StreamSession#setVideoSettings') {
+          final settings = (call.arguments as Map)['settings'] as Map;
+          await (settings['codec'] == 'vp8'
+              ? firstReply.future
+              : secondReply.future);
+        }
+        return null;
+      });
+      final session = await StreamSession.create(
+        'https://example.com/whip',
+        StreamSessionMode.publish,
+      );
+      final first = session.setVideoCodec(VideoCodec.vp8);
+      final second = session.setVideoCodec(VideoCodec.vp9);
+      secondReply.complete();
+      await second;
+      firstReply.complete();
+      await first;
+      expect(session.videoSettings.codec, VideoCodec.vp9);
+      await session.dispose();
+    },
+  );
 }

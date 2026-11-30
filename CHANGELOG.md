@@ -1,3 +1,14 @@
+## Unreleased
+
+* Update the iOS/macOS native dependency to HaishinKit.swift 2.3.3 and libdatachannel 0.25.0.
+* Register AOM/VPX codec factories before creating Apple sessions, enabling SDR AV1/VP8/VP9 publishing and playback.
+* Expose Apple software encoders in codec discovery and sample settings, filtered by transport and dynamic range.
+* Reject codec switches while connecting or connected and retain the last accepted Dart codec on failure.
+* Allow outgoing network connections from the sandboxed macOS example.
+* Preserve codec factories registered by native hosts, reflect their available encoders, and retain H.264 for custom session schemes.
+* Keep the Dart codec cache consistent across out-of-order acknowledgements without changing native request ordering.
+* Require iOS 16+ for Flutter software video publishing while retaining iOS 15 software decoding.
+
 ## 0.20.0
 
 * Add portable scene export/import with packaged local media and stable restored object IDs.

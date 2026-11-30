@@ -42,6 +42,8 @@ final class StreamSession {
   DynamicRangeMode get dynamicRangeMode => _dynamicRangeMode;
   late EventChannel _channel;
   VideoCodecSettings _videoSettings = VideoCodecSettings();
+  int _videoCodecRevision = 0;
+  int _appliedVideoCodecRevision = 0;
   AudioCodecSettings _audioSettings = AudioCodecSettings();
 
   StreamSession._();
@@ -69,6 +71,7 @@ final class StreamSession {
   /// Change dimensions only while the session is closed.
   Future<void> setVideoSettings(VideoCodecSettings settings) async {
     assert(_memory != null);
+    _appliedVideoCodecRevision = ++_videoCodecRevision;
     _videoSettings = settings;
     await StreamSessionPlatformInterface.instance.setVideoSettings({
       "memory": _memory,
@@ -92,17 +95,22 @@ final class StreamSession {
     });
   }
 
-  /// Selects an OS video encoder without changing native bitrate or dimensions.
+  /// Selects a native system or software encoder without changing bitrate or size.
   ///
   /// Select before connecting. HLG publishing requires [VideoCodec.hevc] or,
   /// on supported Android devices, [VideoCodec.av1]. Server support is required.
+  /// A rejected selection throws and retains the previously acknowledged codec.
   Future<void> setVideoCodec(VideoCodec codec) async {
     assert(_memory != null);
-    _videoSettings = _videoSettings.copyWith(codec: codec);
+    final revision = ++_videoCodecRevision;
     await StreamSessionPlatformInterface.instance.setVideoSettings({
       'memory': _memory,
       'settings': {'codec': codec.name},
     });
+    if (revision > _appliedVideoCodecRevision) {
+      _appliedVideoCodecRevision = revision;
+      _videoSettings = _videoSettings.copyWith(codec: codec);
+    }
   }
 
   /// The current audio encoding settings.

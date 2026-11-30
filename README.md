@@ -24,7 +24,7 @@ RTMPS, SRT, WHIP, and WHEP.
 - Text, image, and video compositions, snapshots, and ScreenObject editing APIs.
 - Local video asset composition and portable scene files with embedded media.
 - Native video textures for Flutter previews and playback.
-- OS video encoder selection, including AV1/VP8/VP9 for Android RTMP.
+- Native video codec selection, including Apple AOM/VPX software encoding and Android OS encoders.
 - HLG capture and native HDR previews on supported iOS and Android devices.
 - A common `StreamSession` lifecycle across supported platforms.
 

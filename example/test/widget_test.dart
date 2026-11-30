@@ -156,6 +156,55 @@ void main() {
     },
   );
 
+  testWidgets('settings select Apple software codecs and filter WHIP choices', (
+    tester,
+  ) async {
+    messenger.setMockMethodCallHandler(native, (call) async {
+      if (call.method == 'getSupportedVideoCodecs') {
+        return ['h264', 'hevc', 'av1', 'vp8', 'vp9'];
+      }
+      return null;
+    });
+    await tester.pumpWidget(const HaishinKitExampleApp(initialDestination: 2));
+    await tester.pumpAndSettle();
+    final dropdown = find.byType(DropdownButton<VideoCodec>);
+    await tester.ensureVisible(dropdown);
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<DropdownButton<VideoCodec>>(dropdown)
+          .items!
+          .map((item) => item.value),
+      VideoCodec.values,
+    );
+    await tester.tap(dropdown);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('AV1').last);
+    await tester.pumpAndSettle();
+    expect(Preference.shared.videoCodec, VideoCodec.av1);
+    final url = find.byKey(const ValueKey('stream-url'));
+    await tester.scrollUntilVisible(
+      url,
+      -240,
+      scrollable: find
+          .descendant(
+            of: find.byType(ListView),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await tester.enterText(url, 'https://example.com/whip');
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<DropdownButton<VideoCodec>>(dropdown)
+          .items!
+          .map((item) => item.value),
+      [VideoCodec.h264, VideoCodec.vp8, VideoCodec.vp9],
+    );
+    expect(Preference.shared.videoCodec, VideoCodec.h264);
+  });
+
   testWidgets('HDR and protocol changes keep the publishing codec valid', (
     tester,
   ) async {
