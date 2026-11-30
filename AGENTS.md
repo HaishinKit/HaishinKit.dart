@@ -5,6 +5,10 @@
 - Failure-reporting helpers must work even when dependency installation or `ruby/setup-ruby` fails: use runner-provided Ruby without Bundler or additional gems.
 - If Ruby cannot reasonably satisfy a requirement, explain the constraint before introducing another scripting language.
 
+# Pull request merges
+
+- When asked to merge a PR, use squash by default (`gh pr merge <number> --squash`, or the equivalent GitHub option). If squash is unavailable, report the blocker instead of falling back to another method. Use another method only when explicitly requested.
+
 # README conventions
 
 - Write README files for people: keep them concise, easy to scan, and focused on the library overview, installation, API documentation links, and examples.
