@@ -5,6 +5,7 @@
 * Expose Apple software encoders in codec discovery and sample settings, filtered by transport and dynamic range.
 * Reject codec switches while connecting or connected and retain the last accepted Dart codec on failure.
 * Allow outgoing network connections from the sandboxed macOS example.
+* Reuse compatible codec factories registered by native hosts and preserve the latest video settings across overlapping calls.
 
 ## 0.20.0
 

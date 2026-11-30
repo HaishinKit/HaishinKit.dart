@@ -31,11 +31,24 @@ public final class HaishinKitPlugin: NSObject {
     private(set) var registrar: FlutterPluginRegistrar?
 
     private let registration: Task<Void, Error> = Task {
-        try await VideoCodecRegistry.shared.register(AOMVideoCodecFactory())
-        try await VideoCodecRegistry.shared.register(VPXVideoCodecFactory())
+        try await HaishinKitPlugin.registerCodec(AOMVideoCodecFactory())
+        try await HaishinKitPlugin.registerCodec(VPXVideoCodecFactory())
         await StreamSessionBuilderFactory.shared.register(RTMPSessionFactory())
         await StreamSessionBuilderFactory.shared.register(SRTSessionFactory())
         await StreamSessionBuilderFactory.shared.register(HTTPSessionFactory())
+    }
+
+    // Preserve factories registered by an add-to-app host, including registration races.
+    static func registerCodec(_ factory: some VideoCodecFactory, in registry: VideoCodecRegistry = .shared) async throws {
+        do {
+            try await registry.register(factory)
+        } catch VideoCodecError.duplicateFactory(let identifier) {
+            guard let existing = await registry.factories.first(where: { $0.identifier == identifier }),
+                  existing.capabilities.encoding.isSuperset(of: factory.capabilities.encoding),
+                  existing.capabilities.decoding.isSuperset(of: factory.capabilities.decoding) else {
+                throw VideoCodecError.duplicateFactory(identifier)
+            }
+        }
     }
 
     func onDispose(id: Int) {

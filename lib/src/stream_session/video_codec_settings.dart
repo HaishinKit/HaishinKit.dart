@@ -58,7 +58,7 @@ class VideoCodecSettings {
   /// The encoded video width in pixels.
   final int width;
 
-  /// The requested native codec. No additional codecs are bundled.
+  /// The requested system or software codec; see [VideoCodec] for platform support.
   final VideoCodec codec;
 
   /// The encoded video height in pixels.
