@@ -77,7 +77,7 @@ final class StreamSessionHandler: NSObject {
         case "rtmp", "rtmps": allowed = ["h264", "hevc", "av1", "vp8", "vp9"]
         case "srt": allowed = ["h264", "hevc"]
         case "http", "https": allowed = ["h264", "vp8", "vp9"]
-        default: allowed = []
+        default: allowed = ["h264"]
         }
         guard allowed.contains(codec), dynamicRangeMode == .sdr || codec == "hevc" else {
             throw NSError(domain: "HaishinKit", code: -1, userInfo: [NSLocalizedDescriptionKey:

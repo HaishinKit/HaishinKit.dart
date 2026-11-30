@@ -1,5 +1,7 @@
 import AOMHaishinKit
+import FlutterMacOS
 import HaishinKit
+import RTMPHaishinKit
 import VPXHaishinKit
 import XCTest
 @testable import haishin_kit
@@ -13,8 +15,8 @@ final class RunnerTests: XCTestCase {
         try await HaishinKitPlugin.registerCodec(VPXVideoCodecFactory(), in: registry)
         let factories = await registry.factories
         XCTAssertEqual(factories.map(\.identifier), ["aom", "vpx"])
-        XCTAssertTrue(factories[0].capabilities.supports(.av1, operation: .encode))
-        XCTAssertTrue(factories[1].capabilities.supports(.vp9, operation: .decode))
+        let encoding = await NativeVideoCodecs.softwareEncoding(in: registry)
+        XCTAssertEqual(encoding, [.av1, .vp8, .vp9])
     }
 
     func testConcurrentRegistrationIsIdempotent() async throws {
@@ -26,26 +28,77 @@ final class RunnerTests: XCTestCase {
         XCTAssertEqual(factories.count, 1)
     }
 
-    func testConflictingCapabilitiesAreNotSilentlyAccepted() async throws {
+    func testPartialHostFactoriesDoNotBlockSystemEncoding() async throws {
         let registry = VideoCodecRegistry()
-        try await registry.register(ConflictingFactory())
-        do {
-            try await HaishinKitPlugin.registerCodec(AOMVideoCodecFactory(), in: registry)
-            XCTFail("A conflicting identifier must fail")
-        } catch {
-            XCTAssertEqual(error as? VideoCodecError, .duplicateFactory("aom"))
-        }
+        try await registry.register(HostFactory(identifier: "aom", capabilities: .init(encoding: [.h264])))
+        try await registry.register(HostFactory(identifier: "vpx", capabilities: .init(decoding: [.vp8, .vp9])))
+        // A different identifier cannot supply an encoder selected through "vpx".
+        try await registry.register(HostFactory(identifier: "other", capabilities: .init(encoding: [.vp9])))
+        try await HaishinKitPlugin.registerCodec(AOMVideoCodecFactory(), in: registry)
+        try await HaishinKitPlugin.registerCodec(VPXVideoCodecFactory(), in: registry)
         let factories = await registry.factories
-        XCTAssertEqual(factories.count, 1)
+        XCTAssertEqual(factories.count, 3)
         XCTAssertEqual(factories[0].capabilities.encoding, [.h264])
+        XCTAssertEqual(factories[1].capabilities.encoding, [])
+        let encoding = await NativeVideoCodecs.softwareEncoding(in: registry)
+        XCTAssertTrue(encoding.isEmpty)
+        let catalog = try NativeVideoCodecs.supported(range: .sdr, registered: encoding)
+        XCTAssertTrue(catalog.contains("h264"))
+        XCTAssertFalse(catalog.contains("av1"))
+        XCTAssertFalse(catalog.contains("vp8"))
+        XCTAssertFalse(catalog.contains("vp9"))
+        do {
+            _ = try await registry.make(.vp9, operation: .encode, factoryIdentifier: "vpx")
+            XCTFail("A decode-only factory must not encode")
+        } catch {
+            XCTAssertEqual(error as? VideoCodecError, .notRegistered)
+        }
+    }
+
+    @MainActor
+    func testCustomSessionSchemeRetainsH264Settings() async {
+        await StreamSessionBuilderFactory.shared.register(CustomSessionFactory())
+        let plugin = HaishinKitPlugin()
+        let created = await invoke(plugin, "newSession", ["url": "hostrtmp://127.0.0.1/live/test", "mode": "publish"])
+        guard let memory = created as? NSNumber else {
+            XCTFail("Custom factory must create a session: \(String(describing: created))")
+            return
+        }
+        let configured = await invoke(plugin, "StreamSession#setVideoSettings", [
+            "memory": memory, "settings": ["codec": "h264", "width": 320, "height": 180, "bitrate": 400000]
+        ])
+        XCTAssertNil(configured)
+        let unsupported = await invoke(plugin, "StreamSession#setVideoSettings", [
+            "memory": memory, "settings": ["codec": "vp9"]
+        ])
+        XCTAssertTrue(unsupported is FlutterError)
+        _ = await invoke(plugin, "StreamSession#dispose", ["memory": memory])
+    }
+
+    @MainActor
+    private func invoke(_ plugin: HaishinKitPlugin, _ method: String, _ arguments: [String: Any]) async -> Any? {
+        await withCheckedContinuation { continuation in
+            plugin.handle(FlutterMethodCall(methodName: method, arguments: arguments)) {
+                continuation.resume(returning: $0)
+            }
+        }
     }
 }
 
-private struct ConflictingFactory: VideoCodecFactory {
-    let identifier = "aom"
-    let capabilities = VideoCodecCapabilities(encoding: [.h264])
+private struct HostFactory: VideoCodecFactory {
+    let identifier: String
+    let capabilities: VideoCodecCapabilities
     func make(_ codec: VideoCodecType, operation: VideoCodecOperation,
               configuration: VideoCodecConfiguration) throws -> any VideoCodecConvertible {
         throw VideoCodecError.unsupportedCodec
+    }
+}
+
+private struct CustomSessionFactory: StreamSessionFactory {
+    let supportedProtocols: Set<String> = ["hostrtmp"]
+    func make(_ uri: URL, mode: StreamSessionMode, configuration: (any StreamSessionConfiguration)?) -> any StreamSession {
+        var components = URLComponents(url: uri, resolvingAgainstBaseURL: false)!
+        components.scheme = "rtmp"
+        return RTMPSessionFactory().make(components.url!, mode: mode, configuration: configuration)
     }
 }

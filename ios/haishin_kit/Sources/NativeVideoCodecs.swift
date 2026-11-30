@@ -4,6 +4,20 @@ import HaishinKit
 import VideoToolbox
 
 enum NativeVideoCodecs {
+    // Discovery must describe the exact factory identifiers selected by the bridge.
+    static func softwareEncoding(in registry: VideoCodecRegistry = .shared) async -> Set<VideoCodecType> {
+        let factories = await registry.factories
+        var codecs: Set<VideoCodecType> = []
+        for factory in factories {
+            switch factory.identifier {
+            case "aom": codecs.formUnion(factory.capabilities.encoding.intersection([.av1]))
+            case "vpx": codecs.formUnion(factory.capabilities.encoding.intersection([.vp8, .vp9]))
+            default: break
+            }
+        }
+        return codecs
+    }
+
     /// Lists system and registered software encoders, independent of transport support.
     static func supported(range: PluginDynamicRangeMode, registered: Set<VideoCodecType>) throws -> [String] {
         guard range.isSupported else { return [] }

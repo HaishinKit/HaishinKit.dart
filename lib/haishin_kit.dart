@@ -80,6 +80,8 @@
 /// AOMHaishinKit or VPXHaishinKit codec factories enables their software codecs
 /// on the supported native transports above. This Flutter bridge links and
 /// registers AOM/VPX before creating sessions or reporting encoder availability.
+/// Native hosts may pre-register these identifiers; their factories are preserved
+/// and discovery reflects the encoding capabilities of those exact factories.
 /// AV1/VP8/VP9 publishing on Apple platforms uses 8-bit SDR software encoding.
 /// RTMP AV1 reception prefers supported VideoToolbox hardware, with AOM fallback
 /// on unsupported hardware. Software decoding does not support HDR.

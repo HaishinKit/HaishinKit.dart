@@ -42,12 +42,8 @@ public final class HaishinKitPlugin: NSObject {
     static func registerCodec(_ factory: some VideoCodecFactory, in registry: VideoCodecRegistry = .shared) async throws {
         do {
             try await registry.register(factory)
-        } catch VideoCodecError.duplicateFactory(let identifier) {
-            guard let existing = await registry.factories.first(where: { $0.identifier == identifier }),
-                  existing.capabilities.encoding.isSuperset(of: factory.capabilities.encoding),
-                  existing.capabilities.decoding.isSuperset(of: factory.capabilities.decoding) else {
-                throw VideoCodecError.duplicateFactory(identifier)
-            }
+        } catch VideoCodecError.duplicateFactory(_) {
+            // The host owns this identifier, including partial codec capabilities.
         }
     }
 
@@ -148,7 +144,7 @@ extension HaishinKitPlugin: FlutterPlugin {
             Task { @MainActor in
                 do {
                     try await registration.value
-                    let encoding = await VideoCodecRegistry.shared.capabilities.encoding
+                    let encoding = await NativeVideoCodecs.softwareEncoding()
                     let codecs = try await Task.detached {
                         try NativeVideoCodecs.supported(range: range, registered: encoding)
                     }.value
