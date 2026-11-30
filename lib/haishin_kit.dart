@@ -7,7 +7,7 @@
 /// ## Platform integration
 ///
 /// Use Flutter 3.44+, Dart 3.12+, and Xcode 26+ for Apple builds. The native Apple
-/// bridge uses HaishinKit.swift 2.3.2 through Swift Package Manager, targeting
+/// bridge uses HaishinKit.swift 2.3.3 through Swift Package Manager, targeting
 /// iOS 15 and macOS 12. CocoaPods installation of this plugin is not supported.
 /// Enable Swift Package Manager before resolving the consuming app:
 ///
@@ -46,21 +46,22 @@
 ///
 /// ## Native platform feature comparison
 ///
-/// Verified against HaishinKit.swift **2.3.2** and HaishinKit.kt **0.21.1** on
-/// 2026-11-28. These are native library capabilities, not a promise that every
+/// Swift **2.3.3** capabilities were checked against release source on 2026-12-01.
+/// Kotlin **0.21.1** retains the comparison checked on 2026-11-28. This is an API
+/// comparison, not a streaming interoperability test or a promise that every
 /// feature is exposed by Flutter or supported by every device/server.
 /// The Flutter column below describes `haishin_kit: 0.20.0`, including its native
 /// dependency migration and new codec, HDR, asset and scene APIs.
 ///
 /// ### Native video and transport support
 ///
-/// | Capability | Swift 2.3.2 | Kotlin 0.21.1 |
+/// | Capability | Swift 2.3.3 | Kotlin 0.21.1 |
 /// | --- | --- | --- |
-/// | RTMP/RTMPS camera encoding | H.264, HEVC | H.264, HEVC, AV1, VP8, VP9 |
-/// | RTMP/RTMPS video reception | H.264, HEVC; AV1 with a VideoToolbox hardware decoder | H.264, HEVC, AV1, VP8, VP9 with suitable OS decoders |
+/// | RTMP/RTMPS camera encoding | H.264, HEVC; AV1/VP8/VP9 with registered optional factories | H.264, HEVC, AV1, VP8, VP9 |
+/// | RTMP/RTMPS video reception | H.264, HEVC; AV1 with VideoToolbox hardware or registered AOM; VP8/VP9 with registered VPX | H.264, HEVC, AV1, VP8, VP9 with suitable OS decoders |
 /// | SRT MPEG-TS video, send/receive | H.264, HEVC | H.264, HEVC |
 /// | SRT MPEG-TS audio | AAC | AAC |
-/// | WHIP/WHEP video | H.264 | H.264, VP8, VP9 (profile 0) |
+/// | WHIP/WHEP video | H.264; VP8/VP9 (profile 0) with registered VPX | H.264, VP8, VP9 (profile 0) |
 /// | WHIP/WHEP audio | Opus | Opus |
 /// | HLG composition | 10-bit HLG with HEVC Main10 encoding | 10-bit HLG with HEVC Main10 or AV1 Main10 encoding |
 /// | Rendering | Core Image / Metal | OpenGL; optional Vulkan for SDR |
@@ -68,18 +69,18 @@
 /// | Local video assets | AssetScreenObject; video track only | AssetScreenObject; video track only |
 ///
 /// Codec support has three separate requirements: the transport must carry it,
-/// the OS must provide a compatible encoder/decoder, and the peer must accept
-/// the stream. Profile, size, frame rate and concurrent codec use also matter.
+/// a compatible system or registered software encoder/decoder must be available,
+/// and the peer must accept the stream. Profile, size, frame rate and concurrent codec use also matter.
 /// An OS capability listing is not a successful encode/decode test.
 /// The SRT rows describe these SDKs' MPEG-TS implementation, rather than every
 /// codec that the MPEG-TS container can represent.
 ///
-/// Swift's default streaming encoder uses VideoToolbox H.264/HEVC. Its optional
-/// AOMHaishinKit and VPXHaishinKit products provide separate codec APIs; their
-/// existence does not add AV1/VP8/VP9 camera publishing to the RTMP or RTC tables
-/// above. AV1 RTMP reception has no software fallback, and its HDR metadata path
-/// is outside the current Swift implementation. On unsupported hardware, native
-/// Swift keeps supported audio playing and ignores AV1 video.
+/// Swift's default streaming encoder uses VideoToolbox H.264/HEVC. Registering
+/// AOMHaishinKit or VPXHaishinKit codec factories enables their software codecs
+/// on the supported native transports above. This Flutter bridge does not link
+/// or register these optional products and does not expose their codec selection.
+/// Its AV1 RTMP reception therefore requires a VideoToolbox hardware decoder;
+/// unsupported video is ignored while supported audio continues playing.
 ///
 /// ### Flutter exposure and migration status
 ///
@@ -110,9 +111,9 @@
 /// native visionOS, and its example uses a generated test signal for publishing.
 ///
 /// Sources for this comparison:
-/// [Swift encoder settings](https://github.com/HaishinKit/HaishinKit.swift/blob/2.3.2/HaishinKit/Sources/Codec/VideoCodecSettings.swift),
-/// [Swift AV1 reception](https://github.com/HaishinKit/HaishinKit.swift/blob/2.3.2/HaishinKit/Sources/Docs.docc/av1-playback.md),
-/// [Swift RTC formats](https://github.com/HaishinKit/HaishinKit.swift/blob/2.3.2/RTCHaishinKit/Sources/RTC/RTCStream.swift),
+/// [Swift encoder settings](https://github.com/HaishinKit/HaishinKit.swift/blob/2.3.3/HaishinKit/Sources/Codec/VideoCodecSettings.swift),
+/// [Swift AV1 reception](https://github.com/HaishinKit/HaishinKit.swift/blob/2.3.3/HaishinKit/Sources/Docs.docc/av1-playback.md),
+/// [Swift RTC formats](https://github.com/HaishinKit/HaishinKit.swift/blob/2.3.3/RTCHaishinKit/Sources/RTC/RTCStream.swift),
 /// [Kotlin RTMP muxer](https://github.com/HaishinKit/HaishinKit.kt/blob/0.21.1/rtmp/src/main/java/com/haishinkit/rtmp/RtmpMuxer.kt),
 /// [Kotlin SRT stream](https://github.com/HaishinKit/HaishinKit.kt/blob/0.21.1/srt/src/main/java/com/haishinkit/srt/SrtStream.kt),
 /// [Kotlin RTC formats](https://github.com/HaishinKit/HaishinKit.kt/blob/0.21.1/rtc/src/main/java/com/haishinkit/rtc/RtcVideoCodec.kt).

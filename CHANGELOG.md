@@ -1,3 +1,8 @@
+## Unreleased
+
+* Update the iOS/macOS native dependency to HaishinKit.swift 2.3.3 and libdatachannel 0.25.0.
+* Refresh the native codec comparison and clarify that optional software codec factories are not registered by the Flutter bridge.
+
 ## 0.20.0
 
 * Add portable scene export/import with packaged local media and stable restored object IDs.
