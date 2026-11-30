@@ -24,6 +24,8 @@ let package = Package(
             dependencies: [
                 .product(name: "FlutterFramework", package: "FlutterFramework"),
                 .product(name: "HaishinKit", package: "HaishinKit.swift"),
+                .product(name: "AOMHaishinKit", package: "HaishinKit.swift"),
+                .product(name: "VPXHaishinKit", package: "HaishinKit.swift"),
                 .product(name: "SRTHaishinKit", package: "HaishinKit.swift"),
                 .product(name: "RTMPHaishinKit", package: "HaishinKit.swift"),
                 .product(name: "RTCHaishinKit", package: "HaishinKit.swift")

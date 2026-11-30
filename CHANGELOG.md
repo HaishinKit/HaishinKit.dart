@@ -1,7 +1,10 @@
 ## Unreleased
 
 * Update the iOS/macOS native dependency to HaishinKit.swift 2.3.3 and libdatachannel 0.25.0.
-* Refresh the native codec comparison and clarify that optional software codec factories are not registered by the Flutter bridge.
+* Register AOM/VPX codec factories before creating Apple sessions, enabling SDR AV1/VP8/VP9 publishing and playback.
+* Expose Apple software encoders in codec discovery and sample settings, filtered by transport and dynamic range.
+* Reject codec switches while connecting or connected and retain the last accepted Dart codec on failure.
+* Allow outgoing network connections from the sandboxed macOS example.
 
 ## 0.20.0
 

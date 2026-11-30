@@ -40,7 +40,10 @@ abstract class HaishinKitPlatformInterface extends PlatformInterface {
     return newSession(url, mode);
   }
 
-  /// OS encoders available for the selected range, independent of protocol support.
+  /// Native encoders available for the range, independent of protocol support.
+  ///
+  /// Apple platforms include registered AOM/VPX software encoders for SDR;
+  /// Android reports OS encoders. Availability does not guarantee stream setup.
   Future<List<VideoCodec>> supportedVideoCodecs({
     DynamicRangeMode dynamicRangeMode = DynamicRangeMode.sdr,
   }) {

@@ -1,10 +1,11 @@
 import CoreVideo
 import Foundation
+import HaishinKit
 import VideoToolbox
 
 enum NativeVideoCodecs {
-    /// Lists OS encoders, not decoder availability or remote-server support.
-    static func supported(range: PluginDynamicRangeMode) throws -> [String] {
+    /// Lists system and registered software encoders, independent of transport support.
+    static func supported(range: PluginDynamicRangeMode, registered: Set<VideoCodecType>) throws -> [String] {
         guard range.isSupported else { return [] }
         if range == .hlg { return supportsMain10() ? ["hevc"] : [] }
         var list: CFArray?
@@ -15,8 +16,10 @@ enum NativeVideoCodecs {
         let types = Set(records.compactMap {
             ($0[kVTVideoEncoderList_CodecType as String] as? NSNumber)?.uint32Value
         })
-        return [("h264", kCMVideoCodecType_H264), ("hevc", kCMVideoCodecType_HEVC)]
+        let system = [("h264", kCMVideoCodecType_H264), ("hevc", kCMVideoCodecType_HEVC)]
             .filter { types.contains($0.1) }.map(\.0)
+        let software: [(String, VideoCodecType)] = [("av1", .av1), ("vp8", .vp8), ("vp9", .vp9)]
+        return system + software.filter { registered.contains($0.1) }.map(\.0)
     }
 
     private static func supportsMain10() -> Bool {

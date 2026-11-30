@@ -158,4 +158,27 @@ void main() {
     },
     variant: TargetPlatformVariant.only(TargetPlatform.android),
   );
+  test('failed codec selection retains the last acknowledged codec', () async {
+    messenger.setMockMethodCallHandler(MethodChannelHaishinKit.channel, (
+      call,
+    ) async {
+      if (call.method == 'newSession') return 8;
+      if (call.method == 'StreamSession#setVideoSettings' &&
+          ((call.arguments as Map)['settings'] as Map)['codec'] == 'av1') {
+        throw PlatformException(code: 'INVALID_ARGUMENT');
+      }
+      return null;
+    });
+    final session = await StreamSession.create(
+      'https://example.com/whip',
+      StreamSessionMode.publish,
+    );
+    await session.setVideoCodec(VideoCodec.vp9);
+    await expectLater(
+      session.setVideoCodec(VideoCodec.av1),
+      throwsA(isA<PlatformException>()),
+    );
+    expect(session.videoSettings.codec, VideoCodec.vp9);
+    await session.dispose();
+  });
 }

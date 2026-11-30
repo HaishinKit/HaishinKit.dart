@@ -1,6 +1,6 @@
 import 'package:haishin_kit/haishin_kit.dart';
 
-/// Protocol support is narrower than the OS encoder catalog.
+/// Protocol support is narrower than the native encoder catalog.
 List<VideoCodec> publishingCodecs(
   String url,
   List<VideoCodec> encoders, {
@@ -9,13 +9,9 @@ List<VideoCodec> publishingCodecs(
 }) {
   final scheme = Uri.tryParse(url.trim())?.scheme.toLowerCase();
   final allowed = switch (scheme) {
-    'rtmp' ||
-    'rtmps' => android ? VideoCodec.values : [VideoCodec.h264, VideoCodec.hevc],
+    'rtmp' || 'rtmps' => VideoCodec.values,
     'srt' => [VideoCodec.h264, VideoCodec.hevc],
-    'http' || 'https' =>
-      android
-          ? [VideoCodec.h264, VideoCodec.vp8, VideoCodec.vp9]
-          : [VideoCodec.h264],
+    'http' || 'https' => [VideoCodec.h264, VideoCodec.vp8, VideoCodec.vp9],
     _ => <VideoCodec>[],
   };
   if (range == DynamicRangeMode.hlg &&
@@ -27,7 +23,8 @@ List<VideoCodec> publishingCodecs(
         (codec) =>
             allowed.contains(codec) &&
             (range == DynamicRangeMode.sdr ||
-                const [VideoCodec.hevc, VideoCodec.av1].contains(codec)),
+                (codec == VideoCodec.hevc ||
+                    (android && codec == VideoCodec.av1))),
       )
       .toList();
 }

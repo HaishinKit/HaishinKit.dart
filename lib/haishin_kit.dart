@@ -27,7 +27,8 @@
 /// ```
 ///
 /// On macOS, enable `com.apple.security.device.audio-input` and
-/// `com.apple.security.device.camera` in the app's Debug and Release entitlements.
+/// `com.apple.security.device.camera` and `com.apple.security.network.client`
+/// in the app's Debug and Release entitlements.
 ///
 /// Android uses HaishinKit.kt 0.21.1 modules from JitPack and OpenGL composition.
 /// Use compile SDK 37+. The native bridge declares API 23, while Flutter 3.44
@@ -50,8 +51,8 @@
 /// Kotlin **0.21.1** retains the comparison checked on 2026-11-28. This is an API
 /// comparison, not a streaming interoperability test or a promise that every
 /// feature is exposed by Flutter or supported by every device/server.
-/// The Flutter column below describes `haishin_kit: 0.20.0`, including its native
-/// dependency migration and new codec, HDR, asset and scene APIs.
+/// The Flutter table describes this source revision. Apple software codec support
+/// is unreleased and is not included in the published `haishin_kit: 0.20.0`.
 ///
 /// ### Native video and transport support
 ///
@@ -77,21 +78,22 @@
 ///
 /// Swift's default streaming encoder uses VideoToolbox H.264/HEVC. Registering
 /// AOMHaishinKit or VPXHaishinKit codec factories enables their software codecs
-/// on the supported native transports above. This Flutter bridge does not link
-/// or register these optional products and does not expose their codec selection.
-/// Its AV1 RTMP reception therefore requires a VideoToolbox hardware decoder;
-/// unsupported video is ignored while supported audio continues playing.
+/// on the supported native transports above. This Flutter bridge links and
+/// registers AOM/VPX before creating sessions or reporting encoder availability.
+/// AV1/VP8/VP9 publishing on Apple platforms uses 8-bit SDR software encoding.
+/// RTMP AV1 reception prefers supported VideoToolbox hardware, with AOM fallback
+/// on unsupported hardware. Software decoding does not support HDR.
 ///
 /// ### Flutter exposure and migration status
 ///
-/// The following APIs are included in **0.20.0**. PR references link the
-/// implementation details. Use matching package and native release versions.
+/// PR references describe the existing APIs. Apple software codec registration
+/// and selection are unreleased. Use matching package and native release versions.
 ///
 /// | Flutter capability | iOS / macOS | Android | Availability |
 /// | --- | --- | --- | --- |
 /// | RTMP/RTMPS, SRT, WHIP publishing and WHEP playback | Native session bridge | Native session bridge | Included in 0.20.0 |
-/// | RTMP playback codec detection | Native H.264/HEVC/AV1 receive behavior | Native H.264/HEVC/AV1/VP8/VP9 receive behavior | Native dependency migration; no publishing codec selection required |
-/// | OS encoder discovery and codec selection | H.264/HEVC; WHIP H.264 | RTMP five codecs; SRT H.264/HEVC; WHIP H.264/VP8/VP9 | [PR #204](https://github.com/HaishinKit/HaishinKit.dart/pull/204) |
+/// | RTMP playback codec detection | Native H.264/HEVC/AV1/VP8/VP9 receive behavior | Native H.264/HEVC/AV1/VP8/VP9 receive behavior | Apple software decoding: unreleased; no publishing codec selection required |
+/// | Native encoder discovery and codec selection | RTMP five codecs; SRT H.264/HEVC; WHIP H.264/VP8/VP9 | RTMP five codecs; SRT H.264/HEVC; WHIP H.264/VP8/VP9 | Apple software codecs: unreleased; existing API: [PR #204](https://github.com/HaishinKit/HaishinKit.dart/pull/204) |
 /// | HLG capture and native HDR preview | iOS 16+; macOS remains SDR | Android 13+ | RTMP only; [PR #204](https://github.com/HaishinKit/HaishinKit.dart/pull/204) |
 /// | Scene export/import and local video assets | iOS/macOS | Android | [PR #206](https://github.com/HaishinKit/HaishinKit.dart/pull/206) |
 /// | Explicit audio codec selection / complete audio capability report | Not exposed | Not exposed | Protocol defaults: AAC for RTMP/SRT, Opus for WHIP |

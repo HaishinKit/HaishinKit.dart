@@ -92,17 +92,18 @@ final class StreamSession {
     });
   }
 
-  /// Selects an OS video encoder without changing native bitrate or dimensions.
+  /// Selects a native system or software encoder without changing bitrate or size.
   ///
   /// Select before connecting. HLG publishing requires [VideoCodec.hevc] or,
   /// on supported Android devices, [VideoCodec.av1]. Server support is required.
+  /// A rejected selection throws and retains the previously acknowledged codec.
   Future<void> setVideoCodec(VideoCodec codec) async {
     assert(_memory != null);
-    _videoSettings = _videoSettings.copyWith(codec: codec);
     await StreamSessionPlatformInterface.instance.setVideoSettings({
       'memory': _memory,
       'settings': {'codec': codec.name},
     });
+    _videoSettings = _videoSettings.copyWith(codec: codec);
   }
 
   /// The current audio encoding settings.

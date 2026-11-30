@@ -69,26 +69,36 @@ final class StreamSessionHandler: NSObject {
         }
     }
 
-    private func videoProfile(_ settings: [String: Any?], preserving previous: String) throws -> String {
-        guard settings["codec"] as? String != nil || settings["profileLevel"] as? String != nil else {
-            return previous
-        }
+    private func applyVideoCodec(_ settings: [String: Any?], to video: inout VideoCodecSettings) throws {
+        guard settings["codec"] as? String != nil || settings["profileLevel"] as? String != nil else { return }
         let codec = settings["codec"] as? String ?? "h264"
-        let allowed = ["rtmp", "rtmps", "srt"].contains(protocolScheme) ? ["h264", "hevc"] : ["h264"]
+        let allowed: [String]
+        switch protocolScheme {
+        case "rtmp", "rtmps": allowed = ["h264", "hevc", "av1", "vp8", "vp9"]
+        case "srt": allowed = ["h264", "hevc"]
+        case "http", "https": allowed = ["h264", "vp8", "vp9"]
+        default: allowed = []
+        }
         guard allowed.contains(codec), dynamicRangeMode == .sdr || codec == "hevc" else {
             throw NSError(domain: "HaishinKit", code: -1, userInfo: [NSLocalizedDescriptionKey:
                 "Unsupported video codec or range for this Apple session: \(codec)"])
         }
-        if codec == "hevc" {
-            return dynamicRangeMode == .hlg ? kVTProfileLevel_HEVC_Main10_AutoLevel as String : kVTProfileLevel_HEVC_Main_AutoLevel as String
+        switch codec {
+        case "av1": video.codec = .av1; video.codecFactoryIdentifier = "aom"
+        case "vp8": video.codec = .vp8; video.codecFactoryIdentifier = "vpx"
+        case "vp9": video.codec = .vp9; video.codecFactoryIdentifier = "vpx"
+        default:
+            video.codec = nil
+            video.codecFactoryIdentifier = nil
+            if codec == "hevc" {
+                video.profileLevel = dynamicRangeMode == .hlg ? kVTProfileLevel_HEVC_Main10_AutoLevel as String : kVTProfileLevel_HEVC_Main_AutoLevel as String
+            } else if settings["profileLevel"] as? String != nil || !video.profileLevel.hasPrefix("H264") {
+                guard let profile = ProfileLevel(rawValue: settings["profileLevel"] as? String ?? "H264_Baseline_3_1") else {
+                    throw NSError(domain: "HaishinKit", code: -1, userInfo: [NSLocalizedDescriptionKey: "Unsupported H.264 profile"])
+                }
+                video.profileLevel = profile.kVTProfileLevel
+            }
         }
-        if settings["profileLevel"] as? String == nil && previous.hasPrefix("H264") {
-            return previous
-        }
-        guard let profile = ProfileLevel(rawValue: settings["profileLevel"] as? String ?? "H264_Baseline_3_1") else {
-            throw NSError(domain: "HaishinKit", code: -1, userInfo: [NSLocalizedDescriptionKey: "Unsupported H.264 profile"])
-        }
-        return profile.kVTProfileLevel
     }
 
     #if os(iOS)
@@ -162,10 +172,12 @@ extension StreamSessionHandler: MethodCallHandler {
                     videoSettings.maxKeyFrameIntervalDuration = frameInterval.int32Value
                 }
                 do {
-                    videoSettings.profileLevel = try videoProfile(settings, preserving: previous.profileLevel)
+                    try applyVideoCodec(settings, to: &videoSettings)
                     let connected = await session.connected
                     if pendingConnectionOperations > 0 || connected {
-                        guard videoSettings.videoSize == previous.videoSize,
+                        guard videoSettings.codec == previous.codec,
+                              videoSettings.codecFactoryIdentifier == previous.codecFactoryIdentifier,
+                              videoSettings.videoSize == previous.videoSize,
                               videoSettings.profileLevel == previous.profileLevel,
                               videoSettings.maxKeyFrameIntervalDuration == previous.maxKeyFrameIntervalDuration else {
                             throw NSError(domain: "HaishinKit", code: -1, userInfo: [NSLocalizedDescriptionKey:

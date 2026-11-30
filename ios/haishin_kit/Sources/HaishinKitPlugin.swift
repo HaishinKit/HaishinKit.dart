@@ -6,6 +6,8 @@ import FlutterMacOS
 #endif
 
 import HaishinKit
+import AOMHaishinKit
+import VPXHaishinKit
 import RTMPHaishinKit
 import SRTHaishinKit
 import RTCHaishinKit
@@ -28,13 +30,12 @@ public final class HaishinKitPlugin: NSObject {
     private(set) var handlers: [Int: MethodCallHandler] = [:]
     private(set) var registrar: FlutterPluginRegistrar?
 
-    override init() {
-        super.init()
-        Task {
-            await StreamSessionBuilderFactory.shared.register(RTMPSessionFactory())
-            await StreamSessionBuilderFactory.shared.register(SRTSessionFactory())
-            await StreamSessionBuilderFactory.shared.register(HTTPSessionFactory())
-        }
+    private let registration: Task<Void, Error> = Task {
+        try await VideoCodecRegistry.shared.register(AOMVideoCodecFactory())
+        try await VideoCodecRegistry.shared.register(VPXVideoCodecFactory())
+        await StreamSessionBuilderFactory.shared.register(RTMPSessionFactory())
+        await StreamSessionBuilderFactory.shared.register(SRTSessionFactory())
+        await StreamSessionBuilderFactory.shared.register(HTTPSessionFactory())
     }
 
     func onDispose(id: Int) {
@@ -71,6 +72,7 @@ extension HaishinKitPlugin: FlutterPlugin {
                     if range == .hlg && !["rtmp", "rtmps"].contains(url.scheme?.lowercased() ?? "") {
                         throw NSError(domain: "HaishinKit", code: -1, userInfo: [NSLocalizedDescriptionKey: "HLG sessions require RTMP"])
                     }
+                    try await registration.value
                     let session = try await StreamSessionBuilderFactory.shared.make(url).setMode(mode).build()
                     if let session {
                         if mode == .publish {
@@ -132,7 +134,11 @@ extension HaishinKitPlugin: FlutterPlugin {
             }
             Task { @MainActor in
                 do {
-                    let codecs = try await Task.detached { try NativeVideoCodecs.supported(range: range) }.value
+                    try await registration.value
+                    let encoding = await VideoCodecRegistry.shared.capabilities.encoding
+                    let codecs = try await Task.detached {
+                        try NativeVideoCodecs.supported(range: range, registered: encoding)
+                    }.value
                     result(codecs)
                 } catch {
                     result(FlutterError(code: "CODEC_QUERY_FAILED", message: error.localizedDescription, details: nil))

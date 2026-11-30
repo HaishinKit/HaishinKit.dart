@@ -1,7 +1,9 @@
-/// The video codec requested from the native OS encoder.
+/// The video codec requested from a native system or software encoder.
 ///
-/// H.264 and HEVC are available on supported Apple devices. AV1, VP8 and VP9
-/// publishing are Android-only. Server and protocol support are also required.
+/// Apple platforms register AOM for AV1 and VPX for VP8/VP9 automatically. These
+/// software codecs support SDR: RTMP carries all three, WHIP carries VP8/VP9,
+/// and SRT remains H.264/HEVC. Android availability depends on OS encoders.
+/// Server support and compatible profile, dimensions and frame rate are required.
 enum VideoCodec { h264, hevc, av1, vp8, vp9 }
 
 /// The H.264 profile and level requested for video encoding.
