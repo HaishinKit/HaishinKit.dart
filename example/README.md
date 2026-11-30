@@ -61,7 +61,7 @@ continues to use the current camera. Unknown platform-specific objects remain
 invisible and survive export. Temporary media is released when leaving Publish.
 
 In **Settings → Video**, choose an encoder supported by the URL's protocol.
-Apple includes AOM/VPX software encoding for SDR AV1/VP8/VP9; Android lists OS
+iOS 16+ and macOS include AOM/VPX software encoding for SDR AV1/VP8/VP9; Android lists OS
 encoders. RTMP supports all five codecs, WHIP H.264/VP8/VP9, and SRT H.264/HEVC. The
 streaming server must also support the selected codec. **HLG HDR** uses native
 HDR preview surfaces and requires iOS 16+ or Android 13+, compatible camera,

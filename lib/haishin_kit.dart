@@ -82,7 +82,9 @@
 /// registers AOM/VPX before creating sessions or reporting encoder availability.
 /// Native hosts may pre-register these identifiers; their factories are preserved
 /// and discovery reflects the encoding capabilities of those exact factories.
-/// AV1/VP8/VP9 publishing on Apple platforms uses 8-bit SDR software encoding.
+/// AV1/VP8/VP9 publishing uses 8-bit SDR software encoding on iOS 16+ and macOS
+/// 12+. iOS 15 keeps software decoding; normal Flutter camera/composition input
+/// cannot be converted for these encoders and explicit publishing selection fails.
 /// RTMP AV1 reception prefers supported VideoToolbox hardware, with AOM fallback
 /// on unsupported hardware. Software decoding does not support HDR.
 ///
@@ -200,7 +202,7 @@
 /// ## Video codecs and HLG HDR
 ///
 /// Query `HaishinKitPlatformInterface.instance.supportedVideoCodecs()` for native
-/// encoders. Apple includes AOM/VPX software encoders for 8-bit SDR; Android
+/// encoders. iOS 16+ and macOS include AOM/VPX encoders for 8-bit SDR; Android
 /// reports OS encoders. Server/protocol support is a separate requirement:
 /// RTMP publishes H.264/HEVC/AV1/VP8/VP9, SRT publishes H.264/HEVC, and WHIP
 /// publishes H.264/VP8/VP9. Use only codecs returned by the availability query.

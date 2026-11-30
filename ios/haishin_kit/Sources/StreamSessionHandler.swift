@@ -83,6 +83,7 @@ final class StreamSessionHandler: NSObject {
             throw NSError(domain: "HaishinKit", code: -1, userInfo: [NSLocalizedDescriptionKey:
                 "Unsupported video codec or range for this Apple session: \(codec)"])
         }
+        try NativeVideoCodecs.validateSoftwarePublishing(codec, mode: mode)
         switch codec {
         case "av1": video.codec = .av1; video.codecFactoryIdentifier = "aom"
         case "vp8": video.codec = .vp8; video.codecFactoryIdentifier = "vpx"

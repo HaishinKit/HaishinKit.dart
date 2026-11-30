@@ -207,8 +207,8 @@ class PreferenceState extends State<PreferencePage> {
             StudioSection(
               title: context.studioText('Video', '映像'),
               description: context.studioText(
-                'Choose an encoder for this device and URL. AV1/VP8/VP9 use software encoding on Apple platforms. Your server must support the selected codec.',
-                '端末とURLに合うエンコーダーを選択します。Apple環境のAV1／VP8／VP9はソフトウェア処理です。サーバー側も選択したコーデックへの対応が必要です。',
+                'Choose an encoder for this device and URL. AV1/VP8/VP9 use software encoding on iOS 16+ and macOS. Your server must support the selected codec.',
+                '端末とURLに合うエンコーダーを選択します。iOS 16以降とmacOSのAV1／VP8／VP9はソフトウェア処理です。サーバー側も選択したコーデックへの対応が必要です。',
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,

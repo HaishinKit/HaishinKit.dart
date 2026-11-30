@@ -7,6 +7,7 @@
 * Allow outgoing network connections from the sandboxed macOS example.
 * Preserve codec factories registered by native hosts, reflect their available encoders, and retain H.264 for custom session schemes.
 * Keep the Dart codec cache consistent across out-of-order acknowledgements without changing native request ordering.
+* Require iOS 16+ for Flutter software video publishing while retaining iOS 15 software decoding.
 
 ## 0.20.0
 

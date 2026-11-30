@@ -13,10 +13,11 @@ void main() {
     if (!Platform.isIOS && !Platform.isMacOS) return;
     final encoders = await HaishinKitPlatformInterface.instance
         .supportedVideoCodecs();
-    expect(
-      encoders,
-      containsAll([VideoCodec.av1, VideoCodec.vp8, VideoCodec.vp9]),
-    );
+    const software = [VideoCodec.av1, VideoCodec.vp8, VideoCodec.vp9];
+    final softwareCount = software.where(encoders.contains).length;
+    // iOS 15 retains decoding but cannot convert normal Flutter inputs for encoding.
+    expect(softwareCount, Platform.isMacOS ? 3 : anyOf(0, 3));
+    final canPublishSoftware = softwareCount == 3;
     for (final entry in {
       'rtmp://127.0.0.1/live/test': VideoCodec.values,
       'srt://127.0.0.1:8890': [VideoCodec.h264, VideoCodec.hevc],
@@ -33,7 +34,8 @@ void main() {
       try {
         for (final codec in VideoCodec.values) {
           final previous = session.videoSettings.codec;
-          if (entry.value.contains(codec)) {
+          if (entry.value.contains(codec) &&
+              (!software.contains(codec) || canPublishSoftware)) {
             await session.setVideoCodec(codec);
             expect(session.videoSettings.codec, codec);
           } else {
@@ -46,7 +48,7 @@ void main() {
         }
         // Exercise software -> system -> software, and repeated sessions.
         await session.setVideoCodec(VideoCodec.h264);
-        if (entry.value.contains(VideoCodec.vp9)) {
+        if (canPublishSoftware && entry.value.contains(VideoCodec.vp9)) {
           await session.setVideoCodec(VideoCodec.vp9);
         }
       } finally {

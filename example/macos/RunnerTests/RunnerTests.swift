@@ -55,6 +55,24 @@ final class RunnerTests: XCTestCase {
         }
     }
 
+    func testUnsupportedInputConversionDisablesPublishingWithoutRemovingDecoders() async throws {
+        let registry = VideoCodecRegistry()
+        try await HaishinKitPlugin.registerCodec(AOMVideoCodecFactory(), in: registry)
+        try await HaishinKitPlugin.registerCodec(VPXVideoCodecFactory(), in: registry)
+        let encoding = await NativeVideoCodecs.softwareEncoding(in: registry)
+        let catalog = try NativeVideoCodecs.supported(range: .sdr, registered: encoding, inputConversionSupported: false)
+        XCTAssertTrue(catalog.contains("h264"))
+        for codec in ["av1", "vp8", "vp9"] {
+            XCTAssertFalse(catalog.contains(codec))
+            XCTAssertThrowsError(try NativeVideoCodecs.validateSoftwarePublishing(codec, mode: .publish, inputConversionSupported: false))
+            XCTAssertNoThrow(try NativeVideoCodecs.validateSoftwarePublishing(codec, mode: .playback, inputConversionSupported: false))
+        }
+        XCTAssertNoThrow(try NativeVideoCodecs.validateSoftwarePublishing("h264", mode: .publish, inputConversionSupported: false))
+        XCTAssertNoThrow(try NativeVideoCodecs.validateSoftwarePublishing("hevc", mode: .publish, inputConversionSupported: false))
+        let capabilities = await registry.capabilities
+        XCTAssertTrue(capabilities.decoding.isSuperset(of: [.av1, .vp8, .vp9]))
+    }
+
     @MainActor
     func testCustomSessionSchemeRetainsH264Settings() async {
         await StreamSessionBuilderFactory.shared.register(CustomSessionFactory())

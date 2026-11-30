@@ -1,7 +1,8 @@
 /// The video codec requested from a native system or software encoder.
 ///
 /// Apple platforms register AOM for AV1 and VPX for VP8/VP9 automatically. These
-/// software codecs support SDR: RTMP carries all three, WHIP carries VP8/VP9,
+/// software codecs require iOS 16+ (or macOS 12+) for Flutter SDR publishing.
+/// RTMP carries all three, WHIP carries VP8/VP9,
 /// and SRT remains H.264/HEVC. Android availability depends on OS encoders.
 /// Server support and compatible profile, dimensions and frame rate are required.
 enum VideoCodec { h264, hevc, av1, vp8, vp9 }
