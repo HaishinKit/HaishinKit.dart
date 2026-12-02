@@ -4,6 +4,14 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    groups:
+      # These build tools are shared with release workflows. Review the group manually.
+      shared-build-actions:
+        applies-to: version-updates
+        patterns:
+          - "actions/checkout"
+          - "ruby/setup-ruby"
+          - "subosito/flutter-action"
   - package-ecosystem: "bundler"
     directory: "/"
     schedule:
@@ -11,6 +19,13 @@ updates:
       day: "sunday"
       time: "09:00"
       timezone: "Asia/Tokyo"
+    groups:
+      # Keep Fastlane and release-related gems separate.
+      ci-ruby-tools:
+        applies-to: version-updates
+        patterns:
+          - "danger"
+          - "danger-flutter_lint"
   - package-ecosystem: "gradle"
     directory: "/android"
     schedule:
