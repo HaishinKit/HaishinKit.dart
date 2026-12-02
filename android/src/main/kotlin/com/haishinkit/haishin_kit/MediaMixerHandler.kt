@@ -9,7 +9,6 @@ import android.util.Log
 import androidx.lifecycle.ProcessLifecycleOwner
 import com.haishinkit.device.CameraDevice
 import com.haishinkit.graphics.DynamicRangeMode
-import com.haishinkit.media.AudioMixerSettings
 import com.haishinkit.media.MediaMixer
 import com.haishinkit.media.MediaOutput
 import com.haishinkit.media.source.AudioRecordSource
@@ -79,9 +78,15 @@ class MediaMixerHandler(
                 if (value == null) {
                     result.error("INVALID_ARGUMENT", "value is null", null)
                 } else {
-                    val audioMixerSettings = json.decodeFromString<AudioMixerSettings>(value)
-                    mixer?.audioMixerSettings = audioMixerSettings
-                    result.success(null)
+                    try {
+                        val settings = json.decodeFromString<PluginAudioMixerSettings>(value)
+                        mixer?.let { it.audioMixerSettings = settings.toNative(it.audioMixerSettings) }
+                        result.success(null)
+                    } catch (error: IllegalArgumentException) {
+                        result.error("INVALID_ARGUMENT", error.message, null)
+                    } catch (error: IllegalStateException) {
+                        result.error("ILLEGAL_STATE", error.message, null)
+                    }
                 }
             }
 
