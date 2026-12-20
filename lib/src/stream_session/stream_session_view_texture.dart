@@ -39,17 +39,12 @@ class _StreamSessionViewTextureState extends State<StreamSessionViewTexture>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     initPlatformState();
-
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _updatePlatformState(context.size!);
-    });
+    _scheduleTextureUpdate();
   }
 
   @override
   void didChangeMetrics() {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _updatePlatformState(context.size!);
-    });
+    _scheduleTextureUpdate();
   }
 
   @override
@@ -57,9 +52,7 @@ class _StreamSessionViewTextureState extends State<StreamSessionViewTexture>
     super.didUpdateWidget(oldWidget);
 
     if (oldWidget.videoGravity != widget.videoGravity) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        _updatePlatformState(context.size!);
-      });
+      _scheduleTextureUpdate();
     }
   }
 
@@ -71,10 +64,8 @@ class _StreamSessionViewTextureState extends State<StreamSessionViewTexture>
   }
 
   Future<void> initPlatformState() async {
-    int? textureId = await widget.session?.registerTexture({});
-    setState(() {
-      _textureId = textureId;
-    });
+    final textureId = await widget.session?.registerTexture({});
+    _setTextureId(textureId);
   }
 
   @override
@@ -84,6 +75,15 @@ class _StreamSessionViewTextureState extends State<StreamSessionViewTexture>
     }
 
     return Texture(textureId: _textureId!);
+  }
+
+  void _scheduleTextureUpdate() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final box = context.findRenderObject();
+      if (box is! RenderBox || !box.hasSize) return;
+      _updatePlatformState(box.size);
+    });
   }
 
   Future<void> _updatePlatformState(Size size) async {
@@ -96,6 +96,11 @@ class _StreamSessionViewTextureState extends State<StreamSessionViewTexture>
     final textureId = await widget.session?.updateTexture({
       "value": convert.json.encode(snapshot.toJson()),
     });
+    _setTextureId(textureId);
+  }
+
+  void _setTextureId(int? textureId) {
+    if (!mounted) return;
     setState(() {
       _textureId = textureId;
     });
