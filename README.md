@@ -38,19 +38,11 @@ dependencies and platform limitations.
 
 ## 📦 Installation
 
-For the stable mobile and macOS release, add the published package to your app's `pubspec.yaml`:
+Add the package to your app's `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  haishin_kit: ^0.20.0
-```
-
-For the **Windows and Linux x64 beta** (`0.21.0-beta.1`), use a local checkout:
-
-```yaml
-dependencies:
-  haishin_kit:
-    path: ../HaishinKit.dart
+  haishin_kit: ^0.21.0
 ```
 
 ```sh
@@ -67,7 +59,8 @@ Use **Flutter 3.44+** and **Dart 3.12+**. Platform requirements:
 | Windows beta | x64, Visual Studio C++ desktop tools and Windows SDK |
 | Linux beta | x64, glibc, GTK 3, libepoxy, clang and zlib development files |
 
-Windows and Linux builds require the .NET 10 SDK or a matching prebuilt Native AOT library.
+Windows and Linux x64 support is in beta. Builds require the .NET 10 SDK
+or a matching prebuilt Native AOT library.
 
 The Android app minimum follows Flutter's SDK minimum; the native bridge declares
 API 23. Android WHIP audio publishing requires an Opus encoder, provided by
@@ -90,7 +83,7 @@ for capture, composition, stream sessions, and protocol integration.
 The [library documentation source](lib/haishin_kit.dart) includes a versioned
 Swift/Kotlin feature comparison and tracks which native features Flutter exposes.
 
-The stable install example targets **0.20.0**. The `main` branch may include changes
+The install example targets **0.21.0**. The `main` branch may include changes
 ahead of the published package or API reference; use a matching release tag when
 working with a published version.
 
