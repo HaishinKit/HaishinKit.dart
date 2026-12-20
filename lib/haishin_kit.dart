@@ -65,8 +65,7 @@
 /// Kotlin **0.21.1** retains the comparison checked on 2026-11-28. This is an API
 /// comparison, not a streaming interoperability test or a promise that every
 /// feature is exposed by Flutter or supported by every device/server.
-/// The Flutter table describes this source revision. Apple software codec support
-/// is unreleased and is not included in the published `haishin_kit: 0.20.0`.
+/// The Flutter table describes the APIs available in haishin_kit 0.21.0.
 ///
 /// ### Native video and transport support
 ///
@@ -104,14 +103,13 @@
 ///
 /// ### Flutter exposure and migration status
 ///
-/// PR references describe the existing APIs. Apple software codec registration
-/// and selection are unreleased. Use matching package and native release versions.
+/// Use matching package and native release versions.
 ///
 /// | Flutter capability | iOS / macOS | Android | Availability |
 /// | --- | --- | --- | --- |
 /// | RTMP/RTMPS, SRT, WHIP publishing and WHEP playback | Native session bridge | Native session bridge | Included in 0.20.0 |
-/// | RTMP playback codec detection | Native H.264/HEVC/AV1/VP8/VP9 receive behavior | Native H.264/HEVC/AV1/VP8/VP9 receive behavior | Apple software decoding: unreleased; no publishing codec selection required |
-/// | Native encoder discovery and codec selection | RTMP five codecs; SRT H.264/HEVC; WHIP H.264/VP8/VP9 | RTMP five codecs; SRT H.264/HEVC; WHIP H.264/VP8/VP9 | Apple software codecs: unreleased; existing API: [PR #204](https://github.com/HaishinKit/HaishinKit.dart/pull/204) |
+/// | RTMP playback codec detection | Native H.264/HEVC/AV1/VP8/VP9 receive behavior | Native H.264/HEVC/AV1/VP8/VP9 receive behavior | Apple software decoding: 0.21.0; no publishing codec selection required |
+/// | Native encoder discovery and codec selection | RTMP five codecs; SRT H.264/HEVC; WHIP H.264/VP8/VP9 | RTMP five codecs; SRT H.264/HEVC; WHIP H.264/VP8/VP9 | Apple software codecs: 0.21.0; existing API: [PR #204](https://github.com/HaishinKit/HaishinKit.dart/pull/204) |
 /// | HLG capture and native HDR preview | iOS 16+; macOS remains SDR | Android 13+ | RTMP only; [PR #204](https://github.com/HaishinKit/HaishinKit.dart/pull/204) |
 /// | Scene export/import and local video assets | iOS/macOS | Android | [PR #206](https://github.com/HaishinKit/HaishinKit.dart/pull/206) |
 /// | Explicit audio codec selection / complete audio capability report | Not exposed | Not exposed | Protocol defaults: AAC for RTMP/SRT, Opus for WHIP |
