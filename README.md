@@ -4,18 +4,19 @@
 [![pub package](https://img.shields.io/pub/v/haishin_kit.svg)](https://pub.dev/packages/haishin_kit)
 [![Android API 24+](https://img.shields.io/badge/Android-API%2024%2B-3DDC84?logo=android&logoColor=white)](#-installation)
 [![Apple platforms](https://img.shields.io/badge/Apple-iOS%2015%2B%20%7C%20macOS%2012%2B-black?logo=apple)](#-installation)
+[![Windows x64 beta](https://img.shields.io/badge/Windows-x64%20beta-0078D4)](#-installation)
+[![Linux x64 beta](https://img.shields.io/badge/Linux-x64%20beta-FCC624?logo=linux&logoColor=black)](#-installation)
 [![BSD-3-Clause](https://img.shields.io/badge/License-BSD--3--Clause-blue)](LICENSE)
 
-A Flutter interface to HaishinKit's native streaming libraries for Android, iOS,
-and macOS. Capture, compose, preview, publish, and play audio/video with RTMP,
-RTMPS, SRT, WHIP, and WHEP.
+HaishinKit brings live audio and video streaming to Flutter on Android, iOS,
+macOS, **Windows x64 (beta)**, and **Linux x64 (beta)**. Capture, compose,
+preview, publish, and play streams with RTMP, RTMPS, SRT, WHIP, and WHEP.
 
-**Windows and Linux x64 beta (0.21.0-beta.1)** uses
-HaishinKit.net and Dart FFI. Use a path dependency on this checkout for
-desktop. The same `MediaMixer`, `StreamSession` and `StreamSessionView` APIs
-support native textures and RTMP(S) HLG streaming with SDR previews.
-See the [desktop build and test instructions](tool/desktop_test/README.md)
-for codec dependencies, transport tests and limitations.
+Windows and Linux use HaishinKit.net through Dart FFI. The same `MediaMixer`,
+`StreamSession`, and `StreamSessionView` APIs support native textures and
+RTMP(S) HLG streaming with SDR previews. See the
+[desktop build and test guide](tool/desktop_test/README.md) for codec
+dependencies and platform limitations.
 
 [API reference](https://docs.haishinkit.com/dart/latest/) ·
 [pub.dev](https://pub.dev/packages/haishin_kit) · [Example app](example/README.md)
@@ -44,7 +45,7 @@ dependencies:
   haishin_kit: ^0.20.0
 ```
 
-For the desktop beta, use a local checkout of the beta source:
+For the **Windows and Linux x64 beta** (`0.21.0-beta.1`), use a local checkout:
 
 ```yaml
 dependencies:
@@ -66,7 +67,7 @@ Use **Flutter 3.44+** and **Dart 3.12+**. Platform requirements:
 | Windows beta | x64, Visual Studio C++ desktop tools and Windows SDK |
 | Linux beta | x64, glibc, GTK 3, libepoxy, clang and zlib development files |
 
-Desktop builds require the .NET 10 SDK or a matching prebuilt Native AOT library.
+Windows and Linux builds require the .NET 10 SDK or a matching prebuilt Native AOT library.
 
 The Android app minimum follows Flutter's SDK minimum; the native bridge declares
 API 23. Android WHIP audio publishing requires an Opus encoder, provided by
@@ -89,7 +90,7 @@ for capture, composition, stream sessions, and protocol integration.
 The [library documentation source](lib/haishin_kit.dart) includes a versioned
 Swift/Kotlin feature comparison and tracks which native features Flutter exposes.
 
-The install example targets **0.20.0**. The `main` branch may include changes
+The stable install example targets **0.20.0**. The `main` branch may include changes
 ahead of the published package or API reference; use a matching release tag when
 working with a published version.
 
@@ -122,6 +123,7 @@ A reachable streaming server is required for publishing/playback. See the
 
 - [HaishinKit.swift](https://github.com/HaishinKit/HaishinKit.swift) — Apple platforms.
 - [HaishinKit.kt](https://github.com/HaishinKit/HaishinKit.kt) — Android.
+- [HaishinKit.net](https://github.com/HaishinKit/HaishinKit.net) — Windows and Linux (beta).
 
 ## 💖 Support
 
