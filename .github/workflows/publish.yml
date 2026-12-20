@@ -1,0 +1,38 @@
+name: Publish to pub.dev
+
+# pub.dev repository HaishinKit/HaishinKit.dart, tag pattern {{version}}.
+# Documentation releases and manual rebuilds are handled by release.yml.
+on:
+  push:
+    tags:
+      - '[0-9]+.[0-9]+.[0-9]+'
+      - '[0-9]+.[0-9]+.[0-9]+-*'
+
+permissions:
+  contents: read
+
+jobs:
+  check-version:
+    if: github.repository == 'HaishinKit/HaishinKit.dart'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check package and release tag
+        shell: bash
+        run: |
+          if ! grep -Fxq 'name: haishin_kit' pubspec.yaml ||
+             ! grep -Fxq "version: $GITHUB_REF_NAME" pubspec.yaml; then
+            echo '::error::Expected haishin_kit with a pubspec.yaml version matching the tag exactly.'
+            exit 1
+          fi
+
+  publish:
+    needs: check-version
+    permissions:
+      contents: read
+      id-token: write
+    uses: dart-lang/setup-dart/.github/workflows/publish.yml@cee4e449d4fea02e63936d7de06aebedcd436e91 # v1
+    with:
+      use-flutter: true
