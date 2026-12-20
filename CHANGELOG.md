@@ -1,5 +1,6 @@
 ## Unreleased
 
+* Fix exceptions when `StreamSessionViewTexture` is removed during a pending resize, texture registration, or texture update.
 * Update Android RTMP, SRT, RTC, and core dependencies to HaishinKit.kt 0.21.2.
 * Preserve automatic Dart audio mixer settings when converting to Android's fixed output format, and report invalid or locked format changes as platform errors.
 * Update the iOS/macOS native dependency to HaishinKit.swift 2.3.3 and libdatachannel 0.25.0.
