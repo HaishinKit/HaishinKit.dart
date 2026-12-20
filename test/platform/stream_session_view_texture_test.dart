@@ -35,7 +35,7 @@ void main() {
 
   Future<StreamSession> createPlaybackSession(
     WidgetTester tester,
-    List<String> updates,
+    List<Map<String, dynamic>> updates,
   ) {
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
       MethodChannelHaishinKit.channel,
@@ -45,7 +45,7 @@ void main() {
         if (call.method == 'StreamSession#registerTexture') return null;
         if (call.method == 'StreamSession#updateTexture') {
           final snapshot = jsonDecode(call.arguments['value'] as String);
-          updates.add(snapshot['videoGravity'] as String);
+          updates.add(snapshot as Map<String, dynamic>);
           return 7;
         }
         return null;
@@ -58,7 +58,7 @@ void main() {
   }
 
   testWidgets('skips texture updates before layout', (tester) async {
-    final updates = <String>[];
+    final updates = <Map<String, dynamic>>[];
     final session = await createPlaybackSession(tester, updates);
     await tester.pumpWidget(
       StreamSessionViewTexture(session),
@@ -73,14 +73,93 @@ void main() {
 
     tester.binding.handleMetricsChanged();
     await tester.pumpAndSettle();
-    expect(updates, ['resizeAspect']);
+    expect(updates.single['videoGravity'], 'resizeAspect');
+    expect(tester.widget<Texture>(find.byType(Texture)).textureId, 7);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await session.dispose();
+  });
+
+  testWidgets('revealing a maintained overlay starts the texture', (
+    tester,
+  ) async {
+    final updates = <Map<String, dynamic>>[];
+    final session = await createPlaybackSession(tester, updates);
+    final video = OverlayEntry(
+      maintainState: true,
+      builder: (_) => StreamSessionView(session),
+    );
+    final cover = OverlayEntry(
+      opaque: true,
+      builder: (_) => const SizedBox.expand(),
+    );
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: Overlay(initialEntries: [video, cover]),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final box = tester.renderObject<RenderBox>(
+      find.byType(StreamSessionViewTexture, skipOffstage: false),
+    );
+    expect(box.hasSize, isFalse);
+    expect(updates, isEmpty);
+
+    cover.remove();
+    await tester.pumpAndSettle();
+    final size = tester.getSize(find.byType(StreamSessionViewTexture));
+    expect(updates.single, {
+      'width': size.width,
+      'height': size.height,
+      'videoGravity': 'resizeAspect',
+    });
+    expect(tester.widget<Texture>(find.byType(Texture)).textureId, 7);
+
+    video.remove();
+    await tester.pumpWidget(const SizedBox.shrink());
+    cover.dispose();
+    video.dispose();
+    await session.dispose();
+  });
+
+  testWidgets('a collapsed view starts the texture when expanded', (
+    tester,
+  ) async {
+    final updates = <Map<String, dynamic>>[];
+    final session = await createPlaybackSession(tester, updates);
+    Widget preview(double width) => Center(
+      child: SizedBox(
+        width: width,
+        height: 180,
+        child: StreamSessionView(session),
+      ),
+    );
+
+    await tester.pumpWidget(preview(0));
+    await tester.pumpAndSettle();
+    expect(updates, isEmpty);
+
+    // Both native platforms truncate dimensions to integers.
+    tester.binding.handleMetricsChanged();
+    await tester.pumpWidget(preview(0.5));
+    await tester.pumpAndSettle();
+    expect(updates, isEmpty);
+
+    await tester.pumpWidget(preview(320));
+    await tester.pumpAndSettle();
+    expect(updates.single, {
+      'width': 320,
+      'height': 180,
+      'videoGravity': 'resizeAspect',
+    });
     expect(tester.widget<Texture>(find.byType(Texture)).textureId, 7);
     await tester.pumpWidget(const SizedBox.shrink());
     await session.dispose();
   });
 
   testWidgets('texture updates stop when the view is removed', (tester) async {
-    final updates = <String>[];
+    final updates = <Map<String, dynamic>>[];
+    final gravities = updates.map((update) => update['videoGravity']);
     final session = await createPlaybackSession(tester, updates);
     await tester.pumpWidget(StreamSessionViewTexture(session));
     await tester.pumpAndSettle();
@@ -89,11 +168,11 @@ void main() {
       StreamSessionViewTexture(session, videoGravity: VideoGravity.resize),
     );
     await tester.pumpAndSettle();
-    expect(updates, ['resizeAspect', 'resize']);
+    expect(gravities, ['resizeAspect', 'resize']);
 
     tester.binding.handleMetricsChanged();
     await tester.pumpAndSettle();
-    expect(updates, ['resizeAspect', 'resize', 'resize']);
+    expect(gravities, ['resizeAspect', 'resize', 'resize']);
 
     tester.binding.handleMetricsChanged();
     await tester.pumpWidget(const SizedBox.shrink());

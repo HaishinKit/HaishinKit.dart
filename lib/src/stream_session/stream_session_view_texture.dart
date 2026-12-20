@@ -1,5 +1,6 @@
 import 'dart:convert' as convert;
 
+import 'package:flutter/rendering.dart' show RenderProxyBox;
 import 'package:flutter/widgets.dart';
 import '../desktop/desktop_texture.dart';
 import '../desktop/ffi_stream_session.dart';
@@ -37,6 +38,7 @@ class StreamSessionViewTexture extends StatefulWidget {
 class _StreamSessionViewTextureState extends State<StreamSessionViewTexture>
     with WidgetsBindingObserver {
   int? _textureId;
+  bool _updateScheduled = false;
   final _desktop = StreamSessionPlatformInterface.instance is FfiStreamSession;
 
   @override
@@ -45,7 +47,6 @@ class _StreamSessionViewTextureState extends State<StreamSessionViewTexture>
     if (_desktop) return;
     WidgetsBinding.instance.addObserver(this);
     initPlatformState();
-    _scheduleTextureUpdate();
   }
 
   @override
@@ -87,18 +88,22 @@ class _StreamSessionViewTextureState extends State<StreamSessionViewTexture>
               videoGravity: widget.videoGravity,
             );
     }
-    if (_textureId == null) {
-      return Container(color: const Color(0xFF000000));
-    }
-
-    return Texture(textureId: _textureId!);
+    return _TextureLayout(
+      onSizeAvailable: _scheduleTextureUpdate,
+      child: _textureId == null
+          ? Container(color: const Color(0xFF000000))
+          : Texture(textureId: _textureId!),
+    );
   }
 
   void _scheduleTextureUpdate() {
+    if (_updateScheduled) return;
+    _updateScheduled = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      _updateScheduled = false;
       if (!mounted) return;
       final box = context.findRenderObject();
-      if (box is! RenderBox || !box.hasSize) return;
+      if (box is! _RenderTextureLayout || !box.hasTextureSize) return;
       _updatePlatformState(box.size);
     });
   }
@@ -121,5 +126,40 @@ class _StreamSessionViewTextureState extends State<StreamSessionViewTexture>
     setState(() {
       _textureId = textureId;
     });
+  }
+}
+
+// A maintained overlay entry can be mounted for several frames before layout.
+class _TextureLayout extends SingleChildRenderObjectWidget {
+  const _TextureLayout({required this.onSizeAvailable, required super.child});
+
+  final VoidCallback onSizeAvailable;
+
+  @override
+  _RenderTextureLayout createRenderObject(BuildContext context) =>
+      _RenderTextureLayout(onSizeAvailable);
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderTextureLayout renderObject,
+  ) {
+    renderObject.onSizeAvailable = onSizeAvailable;
+  }
+}
+
+class _RenderTextureLayout extends RenderProxyBox {
+  _RenderTextureLayout(this.onSizeAvailable);
+
+  VoidCallback onSizeAvailable;
+
+  // Native texture dimensions are truncated to whole pixels.
+  bool get hasTextureSize => hasSize && size.width >= 1 && size.height >= 1;
+
+  @override
+  void performLayout() {
+    final hadSize = hasTextureSize;
+    super.performLayout();
+    if (!hadSize && hasTextureSize) onSizeAvailable();
   }
 }
