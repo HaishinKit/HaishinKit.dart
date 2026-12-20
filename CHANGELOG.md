@@ -1,4 +1,8 @@
-## Unreleased
+## 0.21.0-beta.1
+
+* Add Windows and Linux x64 beta support through Dart FFI and HaishinKit.net Native AOT. Use the existing MediaMixer, StreamSession and StreamSessionView APIs.
+* Add desktop sample runners, native texture previews, scene composition and RTMP(S), SRT, WHIP and WHEP integration tests. Codec and transport availability depends on native libraries.
+* Support 10-bit HLG over RTMP(S) with SDR Flutter previews and an optional Windows HDR10 monitor. Physical capture devices and HDR display output still need hardware validation.
 
 * Update Android RTMP, SRT, RTC, and core dependencies to HaishinKit.kt 0.21.2.
 * Preserve automatic Dart audio mixer settings when converting to Android's fixed output format, and report invalid or locked format changes as platform errors.

@@ -30,6 +30,7 @@ class PreferenceState extends State<PreferencePage> {
     _url,
     _encoders,
     android: Platform.isAndroid,
+    desktop: Platform.isWindows || Platform.isLinux,
     range: Preference.shared.dynamicRangeMode,
   );
 

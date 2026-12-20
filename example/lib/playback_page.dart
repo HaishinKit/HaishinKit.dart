@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:audio_session/audio_session.dart';
 import 'package:material_ui/material_ui.dart';
@@ -172,19 +173,27 @@ class _PlaybackState extends State<PlaybackPage> {
     });
     StreamSession? session;
     try {
-      final audio = await AudioSession.instance;
-      await audio.configure(
-        const AudioSessionConfiguration(
-          avAudioSessionCategory: AVAudioSessionCategory.playAndRecord,
-          avAudioSessionCategoryOptions:
-              AVAudioSessionCategoryOptions.allowBluetooth,
-        ),
-      );
+      if (!Platform.isWindows && !Platform.isLinux) {
+        final audio = await AudioSession.instance;
+        await audio.configure(
+          const AudioSessionConfiguration(
+            avAudioSessionCategory: AVAudioSessionCategory.playAndRecord,
+            avAudioSessionCategoryOptions:
+                AVAudioSessionCategoryOptions.allowBluetooth,
+          ),
+        );
+      }
+      final url = Preference.shared.makeUrl();
+      final codec = Preference.shared.videoCodec;
       session = await StreamSession.create(
-        Preference.shared.makeUrl(),
+        url,
         StreamSessionMode.playback,
         dynamicRangeMode: Preference.shared.dynamicRangeMode,
       );
+      if ((Platform.isWindows || Platform.isLinux) &&
+          const {'http', 'https'}.contains(Uri.tryParse(url)?.scheme)) {
+        await session.setVideoCodec(codec);
+      }
       if (!mounted) {
         await _release(session);
         return;

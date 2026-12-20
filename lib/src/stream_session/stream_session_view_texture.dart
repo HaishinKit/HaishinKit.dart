@@ -1,6 +1,9 @@
 import 'dart:convert' as convert;
 
 import 'package:flutter/widgets.dart';
+import '../desktop/desktop_texture.dart';
+import '../desktop/ffi_stream_session.dart';
+import 'platform_interface_stream_session.dart';
 import 'stream_session_view_texture_snapshot.dart';
 
 import 'stream_session.dart';
@@ -8,7 +11,7 @@ import '../haishin_kit/video_gravity.dart';
 
 /// Displays an SDR video texture from a [StreamSession].
 ///
-/// Use `StreamSessionView` for HLG sessions to preserve HDR in a native surface.
+/// Use `StreamSessionView` for native HDR on supported iOS and Android devices.
 class StreamSessionViewTexture extends StatefulWidget {
   /// Displays video from [session], or an empty view when [session] is null.
   ///
@@ -27,16 +30,19 @@ class StreamSessionViewTexture extends StatefulWidget {
   final VideoGravity videoGravity;
 
   @override
-  State<StatefulWidget> createState() => _StreamSessionViewTextureState();
+  State<StreamSessionViewTexture> createState() =>
+      _StreamSessionViewTextureState();
 }
 
 class _StreamSessionViewTextureState extends State<StreamSessionViewTexture>
     with WidgetsBindingObserver {
   int? _textureId;
+  final _desktop = StreamSessionPlatformInterface.instance is FfiStreamSession;
 
   @override
   void initState() {
     super.initState();
+    if (_desktop) return;
     WidgetsBinding.instance.addObserver(this);
     initPlatformState();
 
@@ -55,6 +61,7 @@ class _StreamSessionViewTextureState extends State<StreamSessionViewTexture>
   @override
   void didUpdateWidget(covariant StreamSessionViewTexture oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (_desktop) return;
 
     if (oldWidget.videoGravity != widget.videoGravity) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -65,7 +72,7 @@ class _StreamSessionViewTextureState extends State<StreamSessionViewTexture>
 
   @override
   void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
+    if (!_desktop) WidgetsBinding.instance.removeObserver(this);
 
     super.dispose();
   }
@@ -79,6 +86,16 @@ class _StreamSessionViewTextureState extends State<StreamSessionViewTexture>
 
   @override
   Widget build(BuildContext context) {
+    if (_desktop) {
+      final id = widget.session?.memory;
+      return id == null
+          ? const SizedBox.expand()
+          : DesktopTexture(
+              key: ValueKey(id),
+              id: id,
+              videoGravity: widget.videoGravity,
+            );
+    }
     if (_textureId == null) {
       return Container(color: const Color(0xFF000000));
     }

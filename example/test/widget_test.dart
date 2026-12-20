@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
@@ -33,6 +34,78 @@ void main() {
     Preference.shared = previous;
     messenger.setMockMethodCallHandler(native, null);
   });
+
+  testWidgets('camera controls wait for desktop microphone attachment', (
+    tester,
+  ) async {
+    const events = MethodChannel('com.haishinkit.eventchannel/3');
+    messenger.setMockMethodCallHandler(events, (_) async => null);
+    addTearDown(() => messenger.setMockMethodCallHandler(events, null));
+    final attached = Completer<void>();
+    messenger.setMockMethodCallHandler(native, (call) async {
+      switch (call.method) {
+        case 'getSupportedVideoCodecs':
+          return ['h264'];
+        case 'getVideoSources':
+          return '[{"id":"0","name":"Test camera"}]';
+        case 'newMediaMixer':
+        case 'StreamSession#registerTexture':
+          return 1;
+        case 'newScreen':
+          return 2;
+        case 'newSession':
+          return 3;
+        case 'Screen#getBounds':
+          return <String, dynamic>{};
+        case 'MediaMixer#attachAudio':
+          await attached.future;
+      }
+      return null;
+    });
+    await tester.pumpWidget(const HaishinKitExampleApp());
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Camera tools'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Microphone'));
+    await tester.pumpAndSettle();
+    ListTile tile(String name) =>
+        tester.widget<ListTile>(find.widgetWithText(ListTile, name));
+    expect(tile('Camera off').onTap, isNull);
+    expect(tile('Test camera').onTap, isNull);
+    attached.complete();
+    await tester.pumpAndSettle();
+    expect(tile('Camera off').onTap, isNotNull);
+    expect(tile('Test camera').onTap, isNotNull);
+  }, skip: !Platform.isWindows && !Platform.isLinux);
+
+  testWidgets('desktop playback applies the selected codec to WHEP only', (
+    tester,
+  ) async {
+    const events = MethodChannel('com.haishinkit.eventchannel/3');
+    messenger.setMockMethodCallHandler(events, (_) async => null);
+    addTearDown(() => messenger.setMockMethodCallHandler(events, null));
+    final codecs = <String>[];
+    messenger.setMockMethodCallHandler(native, (call) async {
+      if (call.method == 'newSession') return 3;
+      if (call.method == 'StreamSession#setVideoSettings') {
+        codecs.add((call.arguments as Map)['settings']['codec'] as String);
+      }
+      return null;
+    });
+    for (final scheme in ['https', 'rtmp']) {
+      Preference.shared
+        ..url = '$scheme://localhost/live'
+        ..videoCodec = VideoCodec.vp9;
+      await tester.pumpWidget(
+        const HaishinKitExampleApp(initialDestination: 1),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(StreamSessionView), findsOneWidget);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpAndSettle();
+    }
+    expect(codecs, ['vp9']);
+  }, skip: !Platform.isWindows && !Platform.isLinux);
 
   testWidgets(
     'settings validate URLs and only enable RTMP stream names for RTMP',

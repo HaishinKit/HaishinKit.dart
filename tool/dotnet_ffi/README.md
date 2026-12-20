@@ -1,7 +1,7 @@
 # 📡 Dart to HaishinKit for .NET
 
 This standalone experiment passes one encoded VP8 frame from Dart to
-[HaishinKit.Streaming.Rtmp 0.1.0-preview.1](https://www.nuget.org/packages/HaishinKit.Streaming.Rtmp/0.1.0-preview.1)
+[HaishinKit.Streaming.Rtmp 0.1.0-preview.2](https://www.nuget.org/packages/HaishinKit.Streaming.Rtmp/0.1.0-preview.2)
 through a .NET Native AOT shared library. It does not register a Flutter plugin.
 
 ## 🧪 Run on the target machine

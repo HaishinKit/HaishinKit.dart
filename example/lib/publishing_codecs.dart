@@ -5,6 +5,7 @@ List<VideoCodec> publishingCodecs(
   String url,
   List<VideoCodec> encoders, {
   required bool android,
+  bool desktop = false,
   required DynamicRangeMode range,
 }) {
   final scheme = Uri.tryParse(url.trim())?.scheme.toLowerCase();
@@ -24,7 +25,7 @@ List<VideoCodec> publishingCodecs(
             allowed.contains(codec) &&
             (range == DynamicRangeMode.sdr ||
                 (codec == VideoCodec.hevc ||
-                    (android && codec == VideoCodec.av1))),
+                    ((android || desktop) && codec == VideoCodec.av1))),
       )
       .toList();
 }

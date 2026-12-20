@@ -3,6 +3,18 @@ import 'package:haishin_kit/haishin_kit.dart';
 import 'package:haishin_kit_example/publishing_codecs.dart';
 
 void main() {
+  test('Desktop HLG allows Main10 codecs on RTMP(S)', () {
+    List<VideoCodec> available(String scheme) => publishingCodecs(
+      '$scheme://localhost/live/test',
+      VideoCodec.values,
+      android: false,
+      desktop: true,
+      range: DynamicRangeMode.hlg,
+    );
+    expect(available('rtmps'), [VideoCodec.hevc, VideoCodec.av1]);
+    expect(available('srt'), isEmpty);
+  });
+
   for (final android in [false, true]) {
     test(
       '${android ? 'Android' : 'Apple'} protocol gates preserve available encoders',
