@@ -41,7 +41,8 @@ void main() {
       MethodChannelHaishinKit.channel,
       (call) async {
         if (call.method == 'newSession') return 1;
-        if (call.method == 'StreamSession#registerTexture') return 7;
+        // Android creates the texture ID on the first size update.
+        if (call.method == 'StreamSession#registerTexture') return null;
         if (call.method == 'StreamSession#updateTexture') {
           final snapshot = jsonDecode(call.arguments['value'] as String);
           updates.add(snapshot['videoGravity'] as String);
@@ -73,6 +74,7 @@ void main() {
     tester.binding.handleMetricsChanged();
     await tester.pumpAndSettle();
     expect(updates, ['resizeAspect']);
+    expect(tester.widget<Texture>(find.byType(Texture)).textureId, 7);
     await tester.pumpWidget(const SizedBox.shrink());
     await session.dispose();
   });
