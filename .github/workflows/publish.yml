@@ -1,4 +1,4 @@
-name: Publish to pub.dev
+name: Publish to pub.dev and GitHub Releases
 
 # pub.dev repository HaishinKit/HaishinKit.dart, tag pattern {{version}}.
 # Documentation releases and manual rebuilds are handled by release.yml.
@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   check-version:
-    if: github.repository == 'HaishinKit/HaishinKit.dart'
+    if: github.repository == 'HaishinKit/HaishinKit.dart' && !github.event.deleted
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -36,3 +36,53 @@ jobs:
     uses: dart-lang/setup-dart/.github/workflows/publish.yml@cee4e449d4fea02e63936d7de06aebedcd436e91 # v1
     with:
       use-flutter: true
+
+  github-release:
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag_commit=$(gh api "repos/$GH_REPO/commits/$GITHUB_REF" --jq .sha)
+          if [[ "$tag_commit" != "$GITHUB_SHA" ]]; then
+            echo "::error::The release tag no longer points to the commit published to pub.dev."
+            exit 1
+          fi
+
+          # Keep existing notes on retries and leave unpublished drafts to their authors.
+          releases=$(gh api --paginate "repos/$GH_REPO/releases?per_page=100" \
+            --jq '.[] | [.tag_name, .draft] | @tsv')
+          while read -r tag draft; do
+            [[ "$tag" == "$GITHUB_REF_NAME" ]] || continue
+            if [[ "$draft" == true ]]; then
+              echo "::error::A draft release already exists for $tag. Review and publish it manually."
+              exit 1
+            fi
+            echo "Release $tag is already published."
+            exit 0
+          done <<< "$releases"
+
+          args=(--verify-tag --generate-notes --title "$GITHUB_REF_NAME")
+          if [[ "$GITHUB_REF_NAME" == *-* ]]; then
+            args+=(--prerelease --latest=false)
+          fi
+          gh release create "$GITHUB_REF_NAME" "${args[@]}" \
+            --notes "[pub.dev package](https://pub.dev/packages/haishin_kit/versions/$GITHUB_REF_NAME) · [API reference](https://docs.haishinkit.com/dart/$GITHUB_REF_NAME/)"
+
+  close-milestone:
+    # Releases created with GITHUB_TOKEN do not trigger the release.published workflow.
+    needs: github-release
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: write
+    uses: HaishinKit/.github/.github/workflows/milestones.yml@main
+    with:
+      release-tag: ${{ github.ref_name }}
