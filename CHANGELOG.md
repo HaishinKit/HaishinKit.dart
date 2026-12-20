@@ -1,5 +1,6 @@
 ## Unreleased
 
+* Fix black video when an initially hidden or collapsed `StreamSessionViewTexture` becomes visible.
 * Fix exceptions when `StreamSessionViewTexture` is removed during a pending resize, texture registration, or texture update.
 * Update Android RTMP, SRT, RTC, and core dependencies to HaishinKit.kt 0.21.2.
 * Preserve automatic Dart audio mixer settings when converting to Android's fixed output format, and report invalid or locked format changes as platform errors.

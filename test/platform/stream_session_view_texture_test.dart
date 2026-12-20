@@ -79,6 +79,75 @@ void main() {
     await session.dispose();
   });
 
+  testWidgets('revealing a maintained overlay starts the texture', (
+    tester,
+  ) async {
+    final updates = <String>[];
+    final session = await createPlaybackSession(tester, updates);
+    final video = OverlayEntry(
+      maintainState: true,
+      builder: (_) => StreamSessionView(session),
+    );
+    final cover = OverlayEntry(
+      opaque: true,
+      builder: (_) => const SizedBox.expand(),
+    );
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: Overlay(initialEntries: [video, cover]),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final box = tester.renderObject<RenderBox>(
+      find.byType(StreamSessionViewTexture, skipOffstage: false),
+    );
+    expect(box.hasSize, isFalse);
+    expect(updates, isEmpty);
+
+    cover.remove();
+    await tester.pumpAndSettle();
+    expect(updates, ['resizeAspect']);
+    expect(tester.widget<Texture>(find.byType(Texture)).textureId, 7);
+
+    video.remove();
+    await tester.pumpWidget(const SizedBox.shrink());
+    cover.dispose();
+    video.dispose();
+    await session.dispose();
+  });
+
+  testWidgets('a collapsed view starts the texture when expanded', (
+    tester,
+  ) async {
+    final updates = <String>[];
+    final session = await createPlaybackSession(tester, updates);
+    Widget preview(double width) => Center(
+      child: SizedBox(
+        width: width,
+        height: 180,
+        child: StreamSessionView(session),
+      ),
+    );
+
+    await tester.pumpWidget(preview(0));
+    await tester.pumpAndSettle();
+    expect(updates, isEmpty);
+
+    // Both native platforms truncate dimensions to integers.
+    tester.binding.handleMetricsChanged();
+    await tester.pumpWidget(preview(0.5));
+    await tester.pumpAndSettle();
+    expect(updates, isEmpty);
+
+    await tester.pumpWidget(preview(320));
+    await tester.pumpAndSettle();
+    expect(updates, ['resizeAspect']);
+    expect(tester.widget<Texture>(find.byType(Texture)).textureId, 7);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await session.dispose();
+  });
+
   testWidgets('texture updates stop when the view is removed', (tester) async {
     final updates = <String>[];
     final session = await createPlaybackSession(tester, updates);
