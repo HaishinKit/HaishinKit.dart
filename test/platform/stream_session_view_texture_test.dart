@@ -33,8 +33,10 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('texture updates stop when the view is removed', (tester) async {
-    final updates = <String>[];
+  Future<StreamSession> createPlaybackSession(
+    WidgetTester tester,
+    List<String> updates,
+  ) {
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
       MethodChannelHaishinKit.channel,
       (call) async {
@@ -48,10 +50,36 @@ void main() {
         return null;
       },
     );
-    final session = await StreamSession.create(
+    return StreamSession.create(
       'rtmp://example.com/live/test',
       StreamSessionMode.playback,
     );
+  }
+
+  testWidgets('skips texture updates before layout', (tester) async {
+    final updates = <String>[];
+    final session = await createPlaybackSession(tester, updates);
+    await tester.pumpWidget(
+      StreamSessionViewTexture(session),
+      phase: EnginePhase.build,
+    );
+    final box = tester.renderObject<RenderBox>(
+      find.byType(StreamSessionViewTexture),
+    );
+    expect(box.hasSize, isFalse);
+    expect(tester.takeException(), isNull);
+    expect(updates, isEmpty);
+
+    tester.binding.handleMetricsChanged();
+    await tester.pumpAndSettle();
+    expect(updates, ['resizeAspect']);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await session.dispose();
+  });
+
+  testWidgets('texture updates stop when the view is removed', (tester) async {
+    final updates = <String>[];
+    final session = await createPlaybackSession(tester, updates);
     await tester.pumpWidget(StreamSessionViewTexture(session));
     await tester.pumpAndSettle();
     expect(tester.widget<Texture>(find.byType(Texture)).textureId, 7);
