@@ -1,6 +1,6 @@
 name: haishin_kit
 description: A Flutter plugin for capturing, mixing, publishing, and playing audio and video with RTMP, SRT, WHIP, and WHEP.
-version: 0.20.0
+version: 0.21.0-beta.1
 homepage: https://github.com/HaishinKit/HaishinKit.dart
 documentation: https://docs.haishinkit.com/dart/latest/
 
@@ -47,6 +47,12 @@ flutter:
       ios:
         pluginClass: HaishinKitPlugin
       macos:
+        pluginClass: HaishinKitPlugin
+      windows:
+        dartPluginClass: HaishinKitDesktop
+        pluginClass: HaishinKitPlugin
+      linux:
+        dartPluginClass: HaishinKitDesktop
         pluginClass: HaishinKitPlugin
 
   # To add assets to your plugin package, add an assets section, like this:

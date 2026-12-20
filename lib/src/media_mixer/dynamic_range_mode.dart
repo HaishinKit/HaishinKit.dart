@@ -1,5 +1,5 @@
 /// The capture, composition, and display range selected before creating a session.
 ///
-/// HLG requires a compatible camera/codec and native HDR preview. Use RTMP(S)
-/// with HEVC Main10 (or an OS AV1 encoder on Android) for HDR publishing.
+/// HLG publishing uses RTMP(S) with HEVC Main10 or, on compatible Android
+/// and desktop hosts, AV1 Main10. Desktop previews are tone mapped to SDR.
 enum DynamicRangeMode { sdr, hlg }

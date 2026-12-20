@@ -6,6 +6,20 @@
 ///
 /// ## Platform integration
 ///
+/// Windows and Linux x64 use a .NET 10 Native AOT shared library built by
+/// Flutter's CMake build. Install the SDK, MSVC with the Windows SDK on
+/// Windows, or clang and zlib development headers on glibc Linux.
+/// Desktop publishing selects the newest live [MediaMixer] matching the
+/// session's dynamic range at [StreamSession.create]. Resize its screen
+/// and use the same size for [StreamSession.setVideoSize]. With no mixer,
+/// a publisher establishes a transport connection only.
+///
+/// Desktop [StreamSessionView] uses a native texture with a CPU fallback.
+/// HLG previews are tone mapped to SDR. Codec libraries are host dependent.
+/// Linux H.264/AAC requires the HaishinKit OpenH264 bridge, OpenH264 and
+/// FDK AAC. SRT requires libsrt and WHIP/WHEP require libdatachannel.
+/// Dispose sessions before their mixer and before a development hot restart.
+///
 /// Use Flutter 3.44+, Dart 3.12+, and Xcode 26+ for Apple builds. The native Apple
 /// bridge uses HaishinKit.swift 2.3.3 through Swift Package Manager, targeting
 /// iOS 15 and macOS 12. CocoaPods installation of this plugin is not supported.
@@ -243,6 +257,7 @@
 /// ```
 library;
 
+export 'src/desktop/haishin_kit_desktop.dart';
 export 'src/screen_object/asset_screen_object.dart';
 export 'src/screen_object/restored_screen_object.dart';
 

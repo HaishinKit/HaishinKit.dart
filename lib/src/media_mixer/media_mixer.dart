@@ -100,7 +100,8 @@ class MediaMixer {
 
   /// Attaches the default audio input. Pass `null` to detach it.
   ///
-  /// The built-in platform implementations use the default audio track.
+  /// Apple and Android use the default audio track. On Windows and Linux
+  /// [track] identifies the mixer input receiving the default microphone.
   Future<void> attachAudio(int track, AudioSource? audio) async {
     assert(_memory != null);
     try {
@@ -145,8 +146,11 @@ class MediaMixer {
   /// Releases the native mixer and its composition screen.
   Future<void> dispose() async {
     assert(_memory != null);
-    await screen?.dispose();
-    await MediaMixerPlatformInterface.instance.dispose({"memory": _memory});
+    try {
+      await screen?.dispose();
+    } finally {
+      await MediaMixerPlatformInterface.instance.dispose({"memory": _memory});
+    }
   }
 }
 

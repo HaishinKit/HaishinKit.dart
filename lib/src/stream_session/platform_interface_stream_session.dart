@@ -1,6 +1,8 @@
+import 'package:flutter/services.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 
 import 'method_channel_stream_session.dart';
+import 'stream_session_ready_state.dart';
 
 /// The HaishinKit Session platform interface
 abstract class StreamSessionPlatformInterface extends PlatformInterface {
@@ -18,6 +20,12 @@ abstract class StreamSessionPlatformInterface extends PlatformInterface {
     PlatformInterface.verifyToken(instance, _token);
     _instance = instance;
   }
+
+  /// Connection events for one session. Mobile platforms use an event channel.
+  Stream<StreamSessionReadyState> readyState(int? memory) =>
+      EventChannel('com.haishinkit.eventchannel/$memory')
+          .receiveBroadcastStream()
+          .map((value) => StreamSessionReadyState.values.byName(value));
 
   /// Sets the audio codec settings.
   Future<void> setAudioSettings(Map<String, dynamic> params) {

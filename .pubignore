@@ -2,6 +2,14 @@
 /doc/*
 /metrics/*
 /tool/*
+!/tool/desktop_test/
+/tool/desktop_test/*
+!/tool/desktop_test/*.md
+!/tool/dotnet_ffi/
+/tool/dotnet_ffi/*
+!/tool/dotnet_ffi/README.md
+/native/**/bin/**
+/native/**/obj/**
 /website/*
 /codecov.yaml
 /dart_dependency_validator.yaml
@@ -9,6 +17,8 @@
 # Local build outputs and tool caches.
 /build/**
 /example/build/**
+/example/windows/flutter/ephemeral/**
+/example/linux/flutter/ephemeral/**
 **/.build/**
 **/.gradle/**
 **/.swiftpm/**

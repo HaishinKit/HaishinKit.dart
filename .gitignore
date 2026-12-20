@@ -40,3 +40,7 @@ fastlane/report.xml
 
 # Keep the checked-in Ruby toolchain version visible to package validation.
 !/.ruby-version
+native/**/bin/
+native/**/obj/
+tool/desktop_test/bin/
+tool/desktop_test/obj/

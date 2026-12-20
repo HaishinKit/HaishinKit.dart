@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -43,7 +44,10 @@ void main() {
       final restored = ScreenObjectContainer().snapshot().copyWith(
         type: 'screen',
         size: const ScreenObjectSize(width: 640, height: 360),
-        children: [VideoScreenObject().snapshot()],
+        children: [
+          VideoScreenObject().snapshot(),
+          (VideoScreenObject()..track = 1).snapshot(),
+        ],
       );
       void emit(String state) => ServicesBinding.instance.channelBuffers.push(
         events.name,
@@ -64,6 +68,7 @@ void main() {
           case 'getVideoSources':
             return jsonEncode([
               {'id': '0', 'name': 'Back', 'position': 'back'},
+              {'id': '1', 'name': 'Front', 'position': 'front'},
             ]);
           case 'newMediaMixer':
             return 1;
@@ -125,6 +130,30 @@ void main() {
       expect(tester.getBottomLeft(addVideo).dy, lessThanOrEqualTo(952));
       await press('Load scene');
       expect(calls.any((call) => call.method == 'Screen#importScene'), isTrue);
+      if (Platform.isWindows || Platform.isLinux) {
+        await tools();
+        await press('Back');
+        await tools();
+        await press('Second camera');
+        expect(
+          calls.any(
+            (call) =>
+                call.method == 'MediaMixer#attachVideo' &&
+                call.arguments['track'] == 1 &&
+                call.arguments['value'] != null,
+          ),
+          isTrue,
+        );
+        expect(
+          calls
+              .where((call) => call.method == 'Screen#addChild')
+              .map((call) => jsonDecode(call.arguments['value']))
+              .where((node) => node['type'] == 'video'),
+          isEmpty,
+        );
+        await tester.tap(find.byTooltip('Close camera tools'));
+        await tester.pumpAndSettle();
+      }
       await tools();
       await press('Save scene');
       expect(files.saved, [80, 75, 3, 4]);

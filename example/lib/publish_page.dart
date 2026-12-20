@@ -26,6 +26,8 @@ class PublishPage extends StatefulWidget {
 }
 
 class _PublishState extends State<PublishPage> {
+  static final _desktop = Platform.isWindows || Platform.isLinux;
+  bool _microphoneEnabled = false;
   MediaMixer? _mixer;
   StreamSession? _session;
   Stream<StreamSessionReadyState>? _states;
@@ -295,6 +297,48 @@ class _PublishState extends State<PublishPage> {
               ],
             ),
             const SizedBox(height: 12),
+            if (_desktop) ...[
+              SwitchListTile(
+                title: Text(context.studioText('Microphone', 'マイク')),
+                value: _microphoneEnabled,
+                onChanged: _changingCamera
+                    ? null
+                    : (enabled) async {
+                        setState(() => _changingCamera = true);
+                        refreshSheet(() {});
+                        try {
+                          await _mixer!.attachAudio(
+                            0,
+                            enabled ? AudioSource() : null,
+                          );
+                          if (mounted) {
+                            setState(() => _microphoneEnabled = enabled);
+                          }
+                        } catch (error) {
+                          if (mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(content: Text(error.toString())),
+                            );
+                          }
+                        } finally {
+                          if (mounted) setState(() => _changingCamera = false);
+                          if (sheetContext.mounted) refreshSheet(() {});
+                        }
+                      },
+              ),
+              ListTile(
+                leading: const Icon(Icons.videocam_off_outlined),
+                title: Text(context.studioText('Camera off', 'カメラをオフ')),
+                selected: _mainVideoSource == null,
+                enabled: !_changingCamera,
+                onTap: _changingCamera
+                    ? null
+                    : () {
+                        Navigator.pop(sheetContext);
+                        _selectCamera(null);
+                      },
+              ),
+            ],
             for (final source in _videoSources)
               ListTile(
                 title: Text(source.name ?? source.id),
@@ -303,12 +347,15 @@ class _PublishState extends State<PublishPage> {
                     ? const Icon(Icons.check)
                     : null,
                 selected: source.id == _mainVideoSource?.id,
-                onTap: () {
-                  Navigator.pop(sheetContext);
-                  _selectCamera(source);
-                },
+                enabled: !_changingCamera,
+                onTap: _changingCamera
+                    ? null
+                    : () {
+                        Navigator.pop(sheetContext);
+                        _selectCamera(source);
+                      },
               ),
-            if (_videoSources.length > 1)
+            if (_videoSources.length > 1 && _mainVideoSource != null)
               SwitchListTile(
                 title: Text(context.studioText('Second camera', '2台目のカメラ')),
                 subtitle: Text(
@@ -409,16 +456,22 @@ class _PublishState extends State<PublishPage> {
     ),
   );
 
-  Future<void> _selectCamera(VideoSource source) async {
+  Future<void> _selectCamera(VideoSource? source) async {
+    if (source == null && _secondaryCameraEnabled) {
+      await _setSecondCamera(false);
+      if (!mounted || _secondaryCameraEnabled) return;
+    }
     final mixer = _mixer;
-    if (mixer == null || _changingCamera || source.id == _mainVideoSource?.id) {
+    if (mixer == null ||
+        _changingCamera ||
+        source?.id == _mainVideoSource?.id) {
       return;
     }
     setState(() => _changingCamera = true);
     try {
       if (_secondaryCameraEnabled) await mixer.attachVideo(1, null);
       await mixer.attachVideo(0, source);
-      if (_secondaryCameraEnabled) {
+      if (_secondaryCameraEnabled && source != null) {
         await mixer.attachVideo(
           1,
           _videoSources.firstWhere((item) => item.id != source.id),
@@ -443,7 +496,7 @@ class _PublishState extends State<PublishPage> {
           : null;
       await mixer.attachVideo(1, source);
       if (!mounted) return;
-      if (enabled) {
+      if (enabled && _secondaryVideoObject == null) {
         final video = VideoScreenObject()
           ..track = 1
           ..verticalAlignment = VerticalAlignment.top
@@ -457,7 +510,7 @@ class _PublishState extends State<PublishPage> {
           );
         mixer.screen?.addChild(video);
         _secondaryVideoObject = video;
-      } else {
+      } else if (!enabled) {
         final video = _secondaryVideoObject;
         if (video != null) mixer.screen?.removeChild(video);
         _secondaryVideoObject = null;
@@ -535,6 +588,7 @@ class _PublishState extends State<PublishPage> {
       _secondaryVideoObject = secondary;
       _secondaryCameraEnabled =
           secondary != null &&
+          _mainVideoSource != null &&
           _videoSources.length > 1 &&
           _session?.dynamicRangeMode != DynamicRangeMode.hlg;
     });
@@ -593,7 +647,7 @@ class _PublishState extends State<PublishPage> {
         : DynamicRangeMode.sdr;
     final requestedCodec = Preference.shared.videoCodec;
     try {
-      if (!Platform.isMacOS) {
+      if (Platform.isAndroid || Platform.isIOS) {
         final permissions = await [
           Permission.camera,
           Permission.microphone,
@@ -613,6 +667,7 @@ class _PublishState extends State<PublishPage> {
         streamUrl,
         encoders,
         android: Platform.isAndroid,
+        desktop: _desktop,
         range: range,
       );
       if (codecs.isEmpty) {
@@ -624,15 +679,17 @@ class _PublishState extends State<PublishPage> {
           ? requestedCodec
           : codecs.first;
       final sources = await HaishinKitPlatformInterface.instance.videoSources;
-      if (sources.isEmpty) throw StateError('No camera is available.');
-      final audio = await AudioSession.instance;
-      await audio.configure(
-        const AudioSessionConfiguration(
-          avAudioSessionCategory: AVAudioSessionCategory.playAndRecord,
-          avAudioSessionCategoryOptions:
-              AVAudioSessionCategoryOptions.allowBluetooth,
-        ),
-      );
+      if (!_desktop) {
+        if (sources.isEmpty) throw StateError('No camera is available.');
+        final audio = await AudioSession.instance;
+        await audio.configure(
+          const AudioSessionConfiguration(
+            avAudioSessionCategory: AVAudioSessionCategory.playAndRecord,
+            avAudioSessionCategoryOptions:
+                AVAudioSessionCategoryOptions.allowBluetooth,
+          ),
+        );
+      }
       mixer = await MediaMixer.create(
         options: MediaMixerOptions(
           captureSessionMode: range == DynamicRangeMode.hlg
@@ -641,16 +698,18 @@ class _PublishState extends State<PublishPage> {
           dynamicRangeMode: range,
         ),
       );
-      await mixer.attachAudio(
-        0,
-        AudioSource(
-          sampleRate:
-              Platform.isAndroid && (scheme == 'http' || scheme == 'https')
-              ? 48000
-              : null,
-        ),
-      );
-      await mixer.attachVideo(0, sources.first);
+      if (!_desktop) {
+        await mixer.attachAudio(
+          0,
+          AudioSource(
+            sampleRate:
+                Platform.isAndroid && (scheme == 'http' || scheme == 'https')
+                ? 48000
+                : null,
+          ),
+        );
+        await mixer.attachVideo(0, sources.first);
+      }
       final text = TextScreenObject()
         ..value = 'by HaishinKit'
         ..verticalAlignment = VerticalAlignment.bottom
@@ -689,7 +748,8 @@ class _PublishState extends State<PublishPage> {
         _session = session;
         _states = session!.readyState;
         _videoSources = sources;
-        _mainVideoSource = sources.first;
+        _mainVideoSource = _desktop ? null : sources.first;
+        _microphoneEnabled = !_desktop;
       });
       transferred = true;
     } catch (error) {

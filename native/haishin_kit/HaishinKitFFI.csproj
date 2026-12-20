@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework Condition="$(RuntimeIdentifier.StartsWith('win-')) or ('$(RuntimeIdentifier)' == '' and $([MSBuild]::IsOSPlatform('Windows')))">net10.0-windows</TargetFramework>
+    <PublishAot>true</PublishAot>
+    <NativeLib>Shared</NativeLib>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <LinkerArg Include="-Wl,-rpath,'$ORIGIN'" Condition="'$(RuntimeIdentifier)' == 'linux-x64'" />
+    <PackageReference Include="HaishinKit.Streaming.Rtmp" Version="0.1.0-preview.2" />
+    <PackageReference Include="HaishinKit.Streaming.Srt" Version="0.1.0-preview.2" />
+    <PackageReference Include="HaishinKit.Streaming.WebRtc" Version="0.1.0-preview.2" />
+    <PackageReference Include="HaishinKit.Codecs" Version="0.1.0-preview.2" />
+  </ItemGroup>
+</Project>

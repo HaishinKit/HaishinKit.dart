@@ -1,4 +1,8 @@
-## Unreleased
+## 0.21.0-beta.1
+
+* Add Windows and Linux x64 beta support through Dart FFI and HaishinKit.net Native AOT. Use the existing MediaMixer, StreamSession and StreamSessionView APIs.
+* Add desktop sample runners, native texture previews, scene composition and RTMP(S), SRT, WHIP and WHEP integration tests. Codec and transport availability depends on native libraries.
+* Support 10-bit HLG over RTMP(S) with SDR Flutter previews and an optional Windows HDR10 monitor. Physical capture devices and HDR display output still need hardware validation.
 
 * Fix black video when an initially hidden or collapsed `StreamSessionViewTexture` becomes visible.
 * Fix exceptions when `StreamSessionViewTexture` is removed during a pending resize, texture registration, or texture update.

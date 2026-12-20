@@ -17,7 +17,7 @@ enum CaptureSessionMode {
   manual,
 }
 
-/// Configures native dynamic range and Apple capture/audio mixing behavior.
+/// Configures dynamic range, Apple capture sessions and audio mixing.
 ///
 /// ```dart
 /// final options = MediaMixerOptions(
@@ -36,7 +36,8 @@ abstract class MediaMixerOptions with _$MediaMixerOptions {
     /// The capture session mode. Defaults to [CaptureSessionMode.single].
     @Default(CaptureSessionMode.single) CaptureSessionMode captureSessionMode,
 
-    /// Whether to mix multiple audio tracks. Defaults to `false`.
+    /// Whether to mix multiple audio tracks on Apple, Windows and Linux.
+    /// By default desktop mixers only play the selected main audio track.
     @Default(false) bool multiTrackAudioMixingEnabled,
   }) = _MediaMixerOptions;
 

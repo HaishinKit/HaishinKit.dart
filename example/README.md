@@ -8,6 +8,16 @@ A camera-publishing and stream-playback example for the local HaishinKit plugin.
 It uses the same navy-and-teal studio direction as the Android sample, with a
 clear camera preview, compact controls, and English/Japanese labels.
 
+## 🖥️ Windows and Linux
+
+Install the [desktop dependencies](../tool/desktop_test/README.md) and
+run `flutter pub get` in this directory. Start the app with
+`flutter run -d windows` or `flutter run -d linux`. The desktop sample
+starts with camera and microphone off. In **Camera tools**, choose a
+video source or enable the microphone. You can also use the overlays
+and sample clip without capture hardware. Configure your server in
+Settings before publishing.
+
 ## 🎨 Screens
 
 Flutter example on Android, shown in English on a Pixel 5a:
