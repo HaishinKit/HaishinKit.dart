@@ -1,3 +1,7 @@
+## Unreleased
+
+* Update the Windows and Linux Native AOT bridge to HaishinKit.net 0.1.0. Rebuild any precompiled `HaishinKitFFI` library before using it with this version.
+
 ## 0.21.0
 
 * Add Windows and Linux x64 beta support through Dart FFI and HaishinKit.net Native AOT. Use the existing MediaMixer, StreamSession and StreamSessionView APIs.

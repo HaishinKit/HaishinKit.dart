@@ -11,10 +11,10 @@ Use Flutter 3.44+, Dart 3.12+, the .NET 10 SDK and NuGet access. Install
 Desktop development with C++ and a Windows SDK on Windows. On glibc Linux
 install clang, zlib and libepoxy development headers alongside Flutter's build tools.
 
-The [NuGet providers](https://www.nuget.org/packages/HaishinKit.Codecs/0.1.0-preview.2)
+The [NuGet providers](https://www.nuget.org/packages/HaishinKit.Codecs/0.1.0)
 register codecs. Supply their native dependencies in the app's library
 search path. Windows can use Media Foundation for H.264 and AAC. Linux
-requires OpenH264, its [matching bridge](https://github.com/HaishinKit/HaishinKit.net/tree/43aa5178ff8a44cc1a82da0e6df5f545751ee03f/Codecs/OpenH264/native)
+requires OpenH264, its [matching bridge](https://github.com/HaishinKit/HaishinKit.net/tree/0.1.0/Codecs/OpenH264/native)
 and `libfdk-aac.so.2` for the H.264 test. Optional transports need libsrt
 or libdatachannel and the corresponding codecs. Check distribution terms
 before bundling third-party libraries.

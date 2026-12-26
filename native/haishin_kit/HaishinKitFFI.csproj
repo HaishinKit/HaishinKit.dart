@@ -11,9 +11,9 @@
 
   <ItemGroup>
     <LinkerArg Include="-Wl,-rpath,'$ORIGIN'" Condition="'$(RuntimeIdentifier)' == 'linux-x64'" />
-    <PackageReference Include="HaishinKit.Streaming.Rtmp" Version="0.1.0-preview.2" />
-    <PackageReference Include="HaishinKit.Streaming.Srt" Version="0.1.0-preview.2" />
-    <PackageReference Include="HaishinKit.Streaming.WebRtc" Version="0.1.0-preview.2" />
-    <PackageReference Include="HaishinKit.Codecs" Version="0.1.0-preview.2" />
+    <PackageReference Include="HaishinKit.Streaming.Rtmp" Version="0.1.0" />
+    <PackageReference Include="HaishinKit.Streaming.Srt" Version="0.1.0" />
+    <PackageReference Include="HaishinKit.Streaming.WebRtc" Version="0.1.0" />
+    <PackageReference Include="HaishinKit.Codecs" Version="0.1.0" />
   </ItemGroup>
 </Project>
