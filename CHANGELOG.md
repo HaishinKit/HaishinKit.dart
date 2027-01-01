@@ -1,6 +1,7 @@
 ## Unreleased
 
 * Update the Windows and Linux Native AOT bridge to HaishinKit.net 0.1.0. Rebuild any precompiled `HaishinKitFFI` library before using it with this version.
+* Compile the Android sources with AGP's built-in Kotlin instead of applying the Kotlin Gradle Plugin, so Flutter no longer warns that apps depending on this plugin will fail to build on future versions.
 
 ## 0.21.0
 
